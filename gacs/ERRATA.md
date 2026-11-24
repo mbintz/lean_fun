@@ -265,3 +265,17 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
 46. **Cylinder measurability requirement in `Sec06.Random3DHistory` (Proposition 6.15 formalization note):**
     - In `Gacs/Sec06_FiniteSpace.lean`, `Random3DHistory` omitted cylinder measurability of `H.η` with respect to `H.mΩ` (unlike Definition 2.9 of the manuscript, where random histories are measurable maps). Without measurability, outer-measure subadditivity allows non-measurable partitions to violate literal `Sec06.Proposition_6_15_Stmt` already at $t = 2$ on a finite $2Mr$-element space (`not_proposition_6_15_stmt` in `Gacs/Sec06_GacsReif.lean`).
     - **Fix:** Under the standard measurability hypothesis `IsMeasurable3DHistory H` (`∀ w t s, MeasurableSet { ω | H.η ω w t = s }`, matching Definition 2.9), `proposition_6_15_measurable` proves `Proposition_6_15_Measurable_Stmt` via Gács's polar-functional explanation-tree method with explicit universal constants $\varepsilon_0 = 1 / (10 \cdot 48^{16})$, $c_1 = 4000$, $d_1 = 12$.
+
+---
+
+## Section 20 (The Simulated Medium is Robust)
+
+47. **Factor-of-4 overshoot in Lemma 20.2(b) upper dwell bound (p. 197) vs. eq. (11.5) / Lemma 11.7(a):**
+    - Lemma 20.2, part 4 (p. 197) invokes Lemma 16.4(c) / Corollary 16.5 to bound the big-cell dwell period $\sigma_2 - \sigma_1$ from above by $T^{\bullet*} = T^\bullet(p_1 U + RQ)$ (eq. (11.5)). However, Lemma 16.4(c) / Corollary 16.5 have a factor of $4$ in the denominator (`(t₁ - t₀)/(4 p₁ T^•)`), which yields only $\sigma_2 - \sigma_1 \le 4(U + 8Q) p_1 T^\bullet$ (`lemma_20_2_part4_paper_route` in `Gacs/Sec20_RobustSimulation.lean`).
+    - Machine-verified (`erratum_20_2_part4_factor4`, `erratum_11_7_Thi_succ_unreachable`): because $RQ \le U < 3 p_1 U$, $4(U + 8Q) p_1 T^\bullet > T^{\bullet*}$ strictly for every `ProgramConfig`, so Lemma 16.4(c) / Corollary 16.5 cannot reach Condition 10.16(b)'s upper bound or Lemma 11.7(a)'s $T^{\bullet,k+1}$.
+    - **Fix:** A sharp (factor-1) progress lower bound closes the upper bound (`lemma_20_2_part4_repaired`).
+
+48. **Healing wake $4\tau_2$ in eq. (20.1) is strictly shorter than $\mathrm{heal\text{-}t}$ (p. 198):**
+    - Equation (20.1) defines the healing wake height as $4\tau_2$, which is used to cover Lemma 17.2's healing horizon $\mathrm{heal\text{-}t}$ plus the island height $\mathrm{island\text{-}size}\cdot T^\bullet$.
+    - Machine-verified counterexample (`erratum_20_1_healing_wake_short` in `Gacs/Sec20_RobustSimulation.lean`): at $\Delta = 5, \lambda = 1$ ($p_0 = 5, p_1 = 20, p_2 = 110, \tau_2 = 111 T^\bullet$), $4\tau_2 = 444 T^\bullet < 456 T^\bullet = \mathrm{heal\text{-}t}$ even before adding the island height.
+    - **Fix:** Enlarging the wake height to $5\tau_2$ gives $\mathrm{heal\text{-}t} + \mathrm{island\text{-}size}\cdot T^\bullet \le 5\tau_2$ unconditionally for every `ProgramConfig` (`healing_wake_repaired`).
