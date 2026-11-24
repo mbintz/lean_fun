@@ -34,3 +34,21 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
      $$T_k^{\bullet *} = B_k R^{2(k-1)} ((k-1)!)^2 = R^{(k-1)(k+6)/2} ((k-1)!)^2$$
      (and even $B_k R^{k-1}$ equals $R^{(k^2+3k-4)/2}$, not $R^{(k+1)(k+2)/2 - 2} = R^{(k^2+3k-2)/2}$).
    - **Impact:** Harmless reference formula; the asymptotic scaling is unaffected.
+
+---
+
+## Section 10 (Robust Media & Lemma 10.5)
+
+6. **Missing factor of 2 in restoration window $(\gamma + 2)V$ (Condition 10.4 & Lemma 10.5, pp. 98–100):**
+   - Because $V = [-B/2, B/2) \times (-T^\bullet/2, T^\bullet/2]$ has half-width $1/2$ (not $1$), the margin from $W' = (x, t) + V^*$ to $((x, t) + (\gamma + 2)V^*)^c$ is only $(\gamma + 1)/2 = 3 < 5 = \gamma$.
+   - Counterexample (`erratum_10_5_window_too_narrow` in `Gacs/Sec10_RobustMedia.lean`): with $B = T^\bullet = 1$, $B^* = T^{\bullet *} = 1000$, and $D = \{(0, 0), (3600, 0)\}$, we have $(0, 0) \in \mathrm{Damage}^* \cap V^*$ while $D \cap 7 V^* = \{(0, 0)\}$ is covered by a single copy of $\beta V$, falsifying the first claim in Lemma 10.5's proof.
+   - **Fix:** Replace $(\gamma + 2)V$ by $\alpha_W V$ with $\alpha_W = 2\gamma + 3 = 13$ (and inner capture window $\alpha_{\mathrm{in}} = 2\gamma + 2 = 12$). This preserves Gács's exact $\gamma = 5$ and $\beta = 2\gamma + 5 = 15$ while giving strict margin $\alpha_W + 1 = 14 < 15 = \beta$ for half-open rectangles.
+
+7. **Missing scale-separation hypothesis $B^*/B, T^{\bullet *}/T^\bullet \ge 2\beta$ in Lemma 10.5 (p. 99):**
+   - Manuscript assumes only $B^* \ge B, T^{\bullet *} \ge T^\bullet$, which fails at $B^* = B = T^{\bullet *} = T^\bullet = 1$ with $D = \{(4k, 0) : k \in \mathbb{Z}\}$ (`erratum_10_5_no_scale_separation` in `Gacs/Sec10_RobustMedia.lean`): $(0, 0) \in \mathrm{Damage}^* \cap V^*$ yet every pair in $D \cap 13 V^*$ is too close ($< \beta$).
+   - **Fix:** Require $2\beta B \le B^*$ and $2\beta T^\bullet \le T^{\bullet *}$ (automatically satisfied in the Section 11 amplifier since $Q_k \ge R^2$).
+
+8. **Minor omissions/typos in Section 10 (pp. 98, 102–103):**
+   - **Def. 10.13 (p. 102):** $\sigma_0$ is defined as the first switching time after $a + T^\bullet$ without an explicit upper bound; restricting $\sigma_0 \in (a + T^\bullet, a + 2T^\bullet]$ keeps creator survival $(\sigma_0 - T_\bullet/2, \sigma_0 + T_\bullet)$ inside $W_1(x, a)$.
+   - **p. 98 (informal text after Cond. 10.4):** writes $(x, t) + \gamma V$ instead of $(x, t) + (\gamma + 2)V$.
+   - **p. 103 (informal text after Def. 10.13):** writes $P\{\dots\} \le 1 + \varepsilon'$ twice instead of $0.5 + \varepsilon'$.

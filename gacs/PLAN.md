@@ -18,11 +18,11 @@ Target manuscript: [`0003117v2.pdf`](./0003117v2.pdf) (arXiv:math/0003117v2, Jan
 - [x] `Gacs/Sec05_Hierarchy.lean` — Hierarchical codes, fitted sequences (`Prop 5.7`), trickle-down amplifiers (`Lemma 5.12` bundle), track aggregation (`Prop 5.17`), **information storage from an amplifier assumption (§5.3, eq. (5.10))**.
 - [ ] `Gacs/Sec06_FiniteSpace.lean` — Relaxation time & ergodicity (`Lemma 6.11`, `Prop 6.15` Gács–Reif), **Theorem 6.1** (finite/infinite-space reliable computation).
 - [ ] `Gacs/Sec07_Media.lean` — Trajectories (`Prop 7.6`, `Thm 7.1`), strong trajectories (`Prop 7.11–7.12`), canonical simulations (`Thm 7.2`), primitive variable-period media (`Prop 7.17`, `Thm 7.3`), **Theorems 7.4–7.6 & Cor 7.21**.
-- [ ] `Gacs/Sec10_RobustMedia.lean` — Damage sets, Restoration Property (`Cond 10.4`), `Rob(Tr, B, T_•, T^•, ε, ε')`, computation properties.
+- [x] `Gacs/Sec10_RobustMedia.lean` — Space-time rectangles & canonical tiling, damage sets, islands & damage map (`Defs 10.2–10.3`), Restoration Property (`Cond 10.4`), **full proof of `Lemma 10.5`** (`lemma_10_5_canonical_sim`, `lemma_10_5_restoration_preservation`, `lemma_10_5_single_window`), `Rob(Tr, B, T_•, T^•, ε, ε')`, computation properties (`Conds 10.9–10.16`, `Ex 10.17`), plus machine-verified counterexamples for Errata #6–7.
 - [x] `Gacs/Sec11_Parameters.lean` — Explicit amplifier parameters ($w_k, Q_k, U'_k, \delta_k, B_k, \mathrm{Cap}_k, T_\bullet^k, T^{\bullet,k}, D_k, \lambda, \varepsilon_k, \varepsilon'_k, \varepsilon''_k$), super-exponential decay **(11.10)**, complete **Lemma 11.6** inequalities **(11.11)–(11.17)**, $\lambda < 2$, summability $\sum \varepsilon''_{k+1} < 1/R^2 < 1/6$, plus machine-verified counterexamples for Erratum #3.
 
 ### Phase 2 — The Probabilistic Core (§§6, 7, 10)
-- [ ] `Gacs/Sec10_DamageProb.lean` — **`Lemma 10.5`** (Simulation Damage Probability Bound: $\varepsilon_{k+1} = c_{\mathrm{Dam}}(Q_k U'_k \varepsilon_k)^2$).
+- [x] **`Lemma 10.5`** (Simulation Damage Probability Bound: $\varepsilon_{k+1} = c_{\mathrm{Dam}}(Q_k U'_k \varepsilon_k)^2$) — proved in `Gacs/Sec10_RobustMedia.lean`.
 - [ ] Complete measure-theoretic proofs of `Thms 7.1–7.3`, `Prop 7.17`, and `Prop 6.15`.
 
 ### Phase 3 — Universality, Synchronization & Rule Language (§§4, 8, 9)
