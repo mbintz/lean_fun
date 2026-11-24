@@ -27,7 +27,7 @@ Target manuscript: [`0003117v2.pdf`](./0003117v2.pdf) (arXiv:math/0003117v2, Jan
 
 ### Phase 3 — Universality, Synchronization & Rule Language (§§4, 8, 9)
 - [ ] `Gacs/Sec04_Universal.lean` — **`Theorem 4.1`** (intrinsically universal CA).
-- [ ] `Gacs/Sec08_Synchronization.lean` — **`Theorem 8.1`** (Commutative Simulation) & **`Corollary 8.11`** (Variable-period simulation).
+- [x] `Gacs/Sec08_Synchronization.lean` — Totally asynchronous CA (`ACA`), commutativity (`Defs 8.1–8.8`), `amod` & Marching Soldiers (`Def 8.10`), **`Theorem 8.1` (Commutative Simulation)** & invariant histories (with odd $U \ge 3$, plus machine-verified Erratum #15 for even $U \ge 4$), and **`Corollary 8.11` (Variable-Period Simulation)** via time-marked `marchTickTr` & light-cone induction on `Prim-var` (both pathwise and random-history forms).
 - [ ] `Gacs/Sec09_RuleLanguage.lean` — **`Theorem 9.1`** (efficiently universal computing medium), **`Theorem 9.2`** (Rule Language), **`Theorem 9.3`** (Basic Block Simulation).
 
 ### Phase 4 — Deterministic Colony Self-Stabilization Engine (§§12–20 $\implies$ `Lemma 11.7`)

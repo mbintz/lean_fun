@@ -82,3 +82,16 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
 
 14. **Omitted base term and time factor in finite-space clause of Theorem 3.1 (p. 21):**
     - Manuscript writes "at time $t$, the probability of forgetting it at time $t$ is bounded by $\varepsilon^{h_0(N, c_2)}$", omitting the $f(t) + O(\varepsilon)$ base term and linear factor $t$ (both of which appear in Theorems 3.3 and 6.1 and are required by the immediately following sentence asserting lifetime exponential in $h_0(N, c_2)$).
+
+---
+
+## Section 8 (Synchronization, Commutative & Variable-Period Simulation)
+
+15. **Even $U \ge 4$ breaks commutativity in Theorem 8.1 (pp. 77–78):**
+    - Manuscript states "Let $U > 2$ be a positive integer", claiming that if two neighbors $x, x + 1$ are both free then neither lags behind the other modulo $U$, so they must have the same `Age`.
+    - Counterexample (`erratum_8_1_even_U_not_commutative` in `Gacs/Sec08_Synchronization.lean`): for every **even** $U = 2k \ge 4$, when $x \le 0$ has `Age` $= 0$ and $x \ge 1$ has `Age` $= k$, both $(\pm k) \mathbin{\mathrm{amod}} 2k = k > 0$, so both $0$ and $1$ are free, yet updating either blocks the other; thus `marchTr (2k) Tr₂` is **not** commutative.
+    - **Fix:** Require **odd** $U \ge 3$ (e.g. $U = 3$).
+
+16. **Missing time-marking bit in Corollary 8.11 (pp. 78–79):**
+    - Raw Marching Soldiers `marchTr` returns $s_0$ unchanged when blocked by a lagging neighbor, violating `Prim-var`'s time-marking condition eq. (7.24).
+    - **Fix:** Augment `MarchState` with a 1-bit `tick` toggle (`marchTickTr` in `Gacs/Sec08_Synchronization.lean`), which satisfies eq. (7.24) unconditionally while preserving the exact Marching Soldiers simulation.
