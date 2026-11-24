@@ -55,13 +55,6 @@ and `Gacs/Sec21_SelfOrganization.lean`):
    - **`colony_lemma_21_14_self_organization_discharged`** (plugs directly into
      `Sec21.lemma_21_14_self_organization_of_params` using `Sec11.Params`) and
      **`colony_lemma_21_14_iterate_discharged`** (inductive whole-space lifting across all `k ≥ 1`).
-
-## Implementation note on `ColonyProgram.applyColonyRule .create`
-In `Gacs/ColonyProgram.lean` (line 1023), `applyColonyRule prm .create` turns a `.vac` cell into
-`.latent` while preserving `s0.color` (rather than copying the live creator neighbor's color as in
-Algorithm 14.5 of `0003117v2`). For all live cells and all adapting latent cells, `colonyStep`
-preserves/inherits color identically to the paper; for vacant-cell creation, `colonyStep_build_colorPath`
-documents the exact one-line creator-color hypothesis needed until `Create` copies the creator's color.
 -/
 
 namespace Gacs.Sec21
@@ -176,45 +169,79 @@ theorem isLive_of_isExtDir {k : CellKind} {j : Dir} (h : k.isExtDir j) : k.isLiv
 /-- **Single-step color preservation and inheritance across ALL 17 rules of `ColonyProgram`:**
 For every rule `r : ColonyRule` and every neighborhood `(sL, s0, sR)`:
 - Either `(applyColonyRule prm r sL s0 sR).color = s0.color`,
-- Or `s0.kind = .latent`, `s0.adj.get .right = true`, `r ∈ {.adaptHeal, .adaptGrow, .adaptGermGrow}`,
-  and `(applyColonyRule prm r sL s0 sR).color = sR.color`,
-- Or `s0.kind = .latent`, `s0.adj.get .left = true`, `r ∈ {.adaptHeal, .adaptGrow, .adaptGermGrow}`,
-  and `(applyColonyRule prm r sL s0 sR).color = sL.color`! -/
+- Or `s0.kind = .vac` and a live creating neighbor (`sL` or `sR`) passes its color via `.create`
+  (Algorithm 14.5, `colonyRule_create_vac_copies_creator_color`),
+- Or `s0.kind = .latent`, `s0.adj.get .right = true`, `sR.kind ≠ .vac ∨ 0 < sR.age`,
+  `r ∈ {.adaptHeal, .adaptGrow, .adaptGermGrow}`, and `(applyColonyRule prm r sL s0 sR).color = sR.color`,
+- Or `s0.kind = .latent`, `s0.adj.get .left = true`, `sL.kind ≠ .vac ∨ 0 < sL.age`,
+  `r ∈ {.adaptHeal, .adaptGrow, .adaptGermGrow}`, and `(applyColonyRule prm r sL s0 sR).color = sL.color`! -/
 theorem colonyRule_color_preserved_or_inherited
     (prm : ColonyProgramParams P R U W C MailInfo PktVal)
     (r : ColonyRule) (sL s0 sR : ColonyCellState P R U W C MailInfo PktVal) :
     (applyColonyRule prm r sL s0 sR).color = s0.color ∨
-    (s0.kind = .latent ∧ s0.adj.get .right = true ∧
+    (s0.kind = .vac ∧ sL.isLive ∧ sL.creating .right = true ∧
+      (applyColonyRule prm r sL s0 sR).color = sL.color) ∨
+    (s0.kind = .vac ∧ sR.isLive ∧ sR.creating .left = true ∧
       (applyColonyRule prm r sL s0 sR).color = sR.color) ∨
-    (s0.kind = .latent ∧ s0.adj.get .left = true ∧
+    (s0.kind = .latent ∧ s0.adj.get .right = true ∧ (sR.kind ≠ .vac ∨ 0 < sR.age) ∧
+      (applyColonyRule prm r sL s0 sR).color = sR.color) ∨
+    (s0.kind = .latent ∧ s0.adj.get .left = true ∧ (sL.kind ≠ .vac ∨ 0 < sL.age) ∧
       (applyColonyRule prm r sL s0 sR).color = sL.color) := by
   cases r with
   | birth =>
     unfold applyColonyRule; dsimp only; split_ifs <;> exact Or.inl rfl
   | create =>
-    unfold applyColonyRule; dsimp only; split_ifs <;> exact Or.inl rfl
+    by_cases hc : s0.kind = .vac ∧
+        ((sL.isLive ∧ sL.creating .right = true) ∨ (sR.isLive ∧ sR.creating .left = true))
+    · rcases (colonyRule_create_vac_copies_creator_color prm hc.1 hc.2).2 with
+        ⟨hL1, hL2, hcolL⟩ | ⟨hR1, hR2, hcolR⟩
+      · exact Or.inr (Or.inl ⟨hc.1, hL1, hL2, hcolL⟩)
+      · exact Or.inr (Or.inr (Or.inl ⟨hc.1, hR1, hR2, hcolR⟩))
+    · unfold applyColonyRule; dsimp only
+      simp only [hc, ↓reduceIte]
+      split_ifs <;> exact Or.inl rfl
   | adaptHeal =>
     unfold applyColonyRule; dsimp only
     split_ifs with hR hAdjR hL hAdjL
-    · exact Or.inr (Or.inl ⟨hR.1, hAdjR, rfl⟩)
+    · have hnv : sR.kind ≠ .vac := by
+        have hm : sR.kind = .member := hR.2.2.2.2.2.1
+        rw [hm]; decide
+      exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hR.1, hAdjR, Or.inl hnv, rfl⟩)))
     · exact Or.inl rfl
-    · exact Or.inr (Or.inr ⟨hL.1, hAdjL, rfl⟩)
+    · have hnv : sL.kind ≠ .vac := by
+        have hm : sL.kind = .member := hL.2.2.2.2.2.1
+        rw [hm]; decide
+      exact Or.inr (Or.inr (Or.inr (Or.inr ⟨hL.1, hAdjL, Or.inl hnv, rfl⟩)))
     · exact Or.inl rfl
     · exact Or.inl rfl
   | adaptGrow =>
     unfold applyColonyRule; dsimp only
     split_ifs with hL hAdjR hR hAdjL
-    · exact Or.inr (Or.inl ⟨hL.1, hAdjR, rfl⟩)
+    · have hage : 0 < sR.age := by
+        have h := hL.2.2.2.2.2
+        simp only [nbOf, Dir.neg] at h
+        rcases h with ⟨hpos, _⟩ | ⟨hgt, _, _⟩ <;> omega
+      exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hL.1, hAdjR, Or.inr hage, rfl⟩)))
     · exact Or.inl rfl
-    · exact Or.inr (Or.inr ⟨hR.1, hAdjL, rfl⟩)
+    · have hage : 0 < sL.age := by
+        have h := hR.2.2.2.2.2
+        simp only [nbOf, Dir.neg] at h
+        rcases h with ⟨hpos, _⟩ | ⟨hgt, _, _⟩ <;> omega
+      exact Or.inr (Or.inr (Or.inr (Or.inr ⟨hR.1, hAdjL, Or.inr hage, rfl⟩)))
     · exact Or.inl rfl
     · exact Or.inl rfl
   | adaptGermGrow =>
     unfold applyColonyRule; dsimp only
     split_ifs with hR hAdjR hL hAdjL
-    · exact Or.inr (Or.inl ⟨hR.1, hAdjR, rfl⟩)
+    · have hnv : sR.kind ≠ .vac := by
+        have hg : sR.kind = .germ := hR.2.2.2.1
+        rw [hg]; decide
+      exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hR.1, hAdjR, Or.inl hnv, rfl⟩)))
     · exact Or.inl rfl
-    · exact Or.inr (Or.inr ⟨hL.1, hAdjL, rfl⟩)
+    · have hnv : sL.kind ≠ .vac := by
+        have hg : sL.kind = .germ := hL.2.2.2.1
+        rw [hg]; decide
+      exact Or.inr (Or.inr (Or.inr (Or.inr ⟨hL.1, hAdjL, Or.inl hnv, rfl⟩)))
     · exact Or.inl rfl
     · exact Or.inl rfl
   | purge =>
@@ -258,8 +285,14 @@ theorem colonyStep_color_preserved_or_inherited
     (prm : ColonyProgramParams P R U W C MailInfo PktVal)
     (sL s0 sR : ColonyCellState P R U W C MailInfo PktVal) :
     (colonyStep prm sL s0 sR).color = s0.color ∨
-    (s0.kind = .latent ∧ s0.adj.get .right = true ∧ (colonyStep prm sL s0 sR).color = sR.color) ∨
-    (s0.kind = .latent ∧ s0.adj.get .left = true ∧ (colonyStep prm sL s0 sR).color = sL.color) :=
+    (s0.kind = .vac ∧ sL.isLive ∧ sL.creating .right = true ∧
+      (colonyStep prm sL s0 sR).color = sL.color) ∨
+    (s0.kind = .vac ∧ sR.isLive ∧ sR.creating .left = true ∧
+      (colonyStep prm sL s0 sR).color = sR.color) ∨
+    (s0.kind = .latent ∧ s0.adj.get .right = true ∧ (sR.kind ≠ .vac ∨ 0 < sR.age) ∧
+      (colonyStep prm sL s0 sR).color = sR.color) ∨
+    (s0.kind = .latent ∧ s0.adj.get .left = true ∧ (sL.kind ≠ .vac ∨ 0 < sL.age) ∧
+      (colonyStep prm sL s0 sR).color = sL.color) :=
   colonyRule_color_preserved_or_inherited prm (selectColonyRule prm sL s0 sR) sL s0 sR
 
 /-- **Live-cell color invariance:** A live cell NEVER changes its own `Color` under `colonyStep`
@@ -268,11 +301,15 @@ theorem colonyStep_live_preserves_color
     (prm : ColonyProgramParams P R U W C MailInfo PktVal)
     {sL s0 sR : ColonyCellState P R U W C MailInfo PktVal} (hlive : s0.isLive) :
     (colonyStep prm sL s0 sR).color = s0.color := by
-  have hne : s0.kind ≠ .latent := ColonyCellState.ne_latent_of_isLive hlive
-  rcases colonyStep_color_preserved_or_inherited prm sL s0 sR with h | ⟨hl, _⟩ | ⟨hl, _⟩
+  have hneVac : s0.kind ≠ .vac := ColonyCellState.ne_vac_of_isLive hlive
+  have hneLat : s0.kind ≠ .latent := ColonyCellState.ne_latent_of_isLive hlive
+  rcases colonyStep_color_preserved_or_inherited prm sL s0 sR with
+    h | ⟨hv, _⟩ | ⟨hv, _⟩ | ⟨hl, _⟩ | ⟨hl, _⟩
   · exact h
-  · exact absurd hl hne
-  · exact absurd hl hne
+  · exact absurd hv hneVac
+  · exact absurd hv hneVac
+  · exact absurd hl hneLat
+  · exact absurd hl hneLat
 
 /-- **Single-step erasure characterization (Lemma 21.3):**
 A non-vacant cell (`s0.kind ≠ .vac`) becomes `.vac` under `applyColonyRule` ONLY if `s0.kind = .latent`
@@ -775,59 +812,66 @@ theorem colony_not_isEmerging_of_controlled {P R U W MailInfo PktVal Det : Type*
     ¬ spec.IsEmerging B T_lo η x σ :=
   not_isEmerging_of_controlled hvac.symm hB hTlo hsub hctrl
 
-/-- **Single-step `ColorPath` ancestor extraction from `colonyStep` (Lemma 21.4):**
-Suppose at a step from `s_prev` (`cfg_prev`) to `s_next = colonyStep prm sL s0 sR`, the resulting
-cell is non-vacant (`s_next.kind ≠ .vac`) and (when `s0.kind = .vac`) the newly created latent cell
-did not arise from spontaneous birth (its color matches `s0` or the live creator neighbor).
-Then there exists a neighbor offset `d ∈ {-B, 0, B}` whose previous state is non-vacant with the
-EXACT same color `s_next.color`! -/
+/-- **Single-step `ColorPath` ancestor extraction directly from `colonyStep` (Lemma 21.4):**
+Using `colonyStep_create_vac_copies_creator_color` (Alg. 14.5) and
+`colonyStep_color_preserved_or_inherited`: whenever `colonyLatticeStep prm cfg z` is non-vacant,
+no spontaneous birth from 3 vacant cells occurs at `z` (`¬ (vac ∧ vac ∧ vac)`), and vacant cells
+have `age = 0`, there exists a neighbor `z' ∈ {z - B, z, z + B}` whose previous state `cfg z'` is
+non-vacant with the EXACT same color `(colonyLatticeStep prm cfg z).color`! -/
 theorem colonyStep_color_ancestor_step {P R U W MailInfo PktVal : Type*}
     (prm : ColonyProgramParams P R U W Color3 MailInfo PktVal)
     (cfg : ColonyCfg P R U W Color3 MailInfo PktVal) (z : ℤ)
-    -- If `cfg z` was vacant, it was created (with creator color) rather than born spontaneously:
-    (hvacCreate : (cfg z).kind = .vac →
-      (colonyLatticeStep prm cfg z).kind ≠ .vac →
-      ∃ z' : ℤ, (z' = z - (prm.ctx.cfg.B : ℤ) ∨ z' = z + (prm.ctx.cfg.B : ℤ)) ∧
-        (cfg z').kind ≠ .vac ∧ (cfg z').color = (colonyLatticeStep prm cfg z).color)
-    -- Non-vacant adapting neighbor (`sL` or `sR` with `localHealPassiveCond` / `localGrowPassiveCond` / `localGermGrowPassiveCond` is non-vacant):
-    (hnbNonvac :
-      (cfg z).kind = .latent →
-      ((colonyLatticeStep prm cfg z).color = (cfg (z + (prm.ctx.cfg.B : ℤ))).color →
-        (cfg (z + (prm.ctx.cfg.B : ℤ))).kind ≠ .vac ∨ (cfg z).color = (colonyLatticeStep prm cfg z).color) ∧
-      ((colonyLatticeStep prm cfg z).color = (cfg (z - (prm.ctx.cfg.B : ℤ))).color →
-        (cfg (z - (prm.ctx.cfg.B : ℤ))).kind ≠ .vac ∨ (cfg z).color = (colonyLatticeStep prm cfg z).color))
+    -- Pure Lemma 21.4 non-emergence (no spontaneous birth from 3 vacant cells):
+    (hNoSpontBirth : ¬ ((cfg z).kind = .vac ∧
+      (cfg (z - (prm.ctx.cfg.B : ℤ))).kind = .vac ∧
+      (cfg (z + (prm.ctx.cfg.B : ℤ))).kind = .vac))
+    -- Vacant cells have age 0 (ensures `adaptGrow` neighbors with `0 < age` are non-vacant):
+    (hVacAge0 : ∀ y : ℤ, (cfg y).kind = .vac → (cfg y).age = 0)
     (hnext : (colonyLatticeStep prm cfg z).kind ≠ .vac) :
     ∃ z' : ℤ, |(z : ℝ) - (z' : ℝ)| ≤ (prm.ctx.cfg.B : ℝ) ∧
       (cfg z').kind ≠ .vac ∧ (cfg z').color = (colonyLatticeStep prm cfg z).color := by
   have hBnn : (0 : ℝ) ≤ (prm.ctx.cfg.B : ℝ) := Nat.cast_nonneg _
+  have hdistL : |(z : ℝ) - ((z - (prm.ctx.cfg.B : ℤ) : ℤ) : ℝ)| ≤ (prm.ctx.cfg.B : ℝ) := by
+    push_cast
+    rw [show (z : ℝ) - ((z : ℝ) - (prm.ctx.cfg.B : ℝ)) = (prm.ctx.cfg.B : ℝ) by ring,
+      abs_of_nonneg hBnn]
+  have hdistR : |(z : ℝ) - ((z + (prm.ctx.cfg.B : ℤ) : ℤ) : ℝ)| ≤ (prm.ctx.cfg.B : ℝ) := by
+    push_cast
+    rw [show (z : ℝ) - ((z : ℝ) + (prm.ctx.cfg.B : ℝ)) = -(prm.ctx.cfg.B : ℝ) by ring,
+      abs_neg, abs_of_nonneg hBnn]
+  unfold colonyLatticeStep at hnext ⊢
   by_cases hvac0 : (cfg z).kind = .vac
-  · obtain ⟨z', hdir, hnv', hcol'⟩ := hvacCreate hvac0 hnext
-    refine ⟨z', ?_, hnv', hcol'⟩
-    rcases hdir with rfl | rfl
-    · push_cast; rw [show (z : ℝ) - ((z : ℝ) - (prm.ctx.cfg.B : ℝ)) = (prm.ctx.cfg.B : ℝ) by ring,
-        abs_of_nonneg hBnn]
-    · push_cast; rw [show (z : ℝ) - ((z : ℝ) + (prm.ctx.cfg.B : ℝ)) = -(prm.ctx.cfg.B : ℝ) by ring,
-        abs_neg, abs_of_nonneg hBnn]
-  · unfold colonyLatticeStep at hnext ⊢
-    rcases colonyStep_color_preserved_or_inherited prm
+  · rcases colonyStep_vac_only_birth_or_create prm hvac0 hnext with
+      ⟨_, hcr⟩ | ⟨_, hL, hR⟩
+    · rcases (colonyStep_create_vac_copies_creator_color prm hvac0 hcr).2.2 with
+        ⟨hLlive, _, hcolL⟩ | ⟨hRlive, _, hcolR⟩
+      · exact ⟨z - (prm.ctx.cfg.B : ℤ), hdistL,
+          ColonyCellState.ne_vac_of_isLive hLlive, hcolL.symm⟩
+      · exact ⟨z + (prm.ctx.cfg.B : ℤ), hdistR,
+          ColonyCellState.ne_vac_of_isLive hRlive, hcolR.symm⟩
+    · exact absurd ⟨hvac0, hL, hR⟩ hNoSpontBirth
+  · rcases colonyStep_color_preserved_or_inherited prm
         (cfg (z - (prm.ctx.cfg.B : ℤ))) (cfg z) (cfg (z + (prm.ctx.cfg.B : ℤ))) with
-        heq | ⟨hlat, _, hcolR⟩ | ⟨hlat, _, hcolL⟩
-    · refine ⟨z, by simp [hBnn], hvac0, heq.symm⟩
-    · rcases (hnbNonvac hlat).1 hcolR with hnvR | hsame
-      · refine ⟨z + (prm.ctx.cfg.B : ℤ), ?_, hnvR, hcolR.symm⟩
-        push_cast; rw [show (z : ℝ) - ((z : ℝ) + (prm.ctx.cfg.B : ℝ)) = -(prm.ctx.cfg.B : ℝ) by ring,
-          abs_neg, abs_of_nonneg hBnn]
-      · exact ⟨z, by simp [hBnn], hvac0, hsame⟩
-    · rcases (hnbNonvac hlat).2 hcolL with hnvL | hsame
-      · refine ⟨z - (prm.ctx.cfg.B : ℤ), ?_, hnvL, hcolL.symm⟩
-        push_cast; rw [show (z : ℝ) - ((z : ℝ) - (prm.ctx.cfg.B : ℝ)) = (prm.ctx.cfg.B : ℝ) by ring,
-          abs_of_nonneg hBnn]
-      · exact ⟨z, by simp [hBnn], hvac0, hsame⟩
+        heq | ⟨hv, _⟩ | ⟨hv, _⟩ | ⟨_, _, hnvR, hcolR⟩ | ⟨_, _, hnvL, hcolL⟩
+    · exact ⟨z, by simp [hBnn], hvac0, heq.symm⟩
+    · exact absurd hv hvac0
+    · exact absurd hv hvac0
+    · have hR : (cfg (z + (prm.ctx.cfg.B : ℤ))).kind ≠ .vac := by
+        rcases hnvR with h | hage
+        · exact h
+        · intro hv; have := hVacAge0 _ hv; omega
+      exact ⟨z + (prm.ctx.cfg.B : ℤ), hdistR, hR, hcolR.symm⟩
+    · have hL : (cfg (z - (prm.ctx.cfg.B : ℤ))).kind ≠ .vac := by
+        rcases hnvL with h | hage
+        · exact h
+        · intro hv; have := hVacAge0 _ hv; omega
+      exact ⟨z - (prm.ctx.cfg.B : ℤ), hdistL, hL, hcolL.symm⟩
 
-/-- **Inductive `ColorPath` construction from `colonyStep` (Lemma 21.4):**
+/-- **Inductive `ColorPath` construction directly from `colonyStep` (Lemma 21.4):**
 Given `m` synchronous switching epochs `tSeq 0 < tSeq 1 < ... < tSeq m` spaced by `≥ T_lo`
-along which `η` evolves by `colonyLatticeStep prm` (with no spontaneous emergence), constructs a
-concrete `Sec21.ColorPath ColonyCellState.toCellView B T_lo η c m` ending at `(z_end, tSeq m)`! -/
+along which `η` evolves by `colonyLatticeStep prm` with no spontaneous emergence (no 3-vacant
+birth) and `vac → age = 0`, constructs a concrete
+`Sec21.ColorPath ColonyCellState.toCellView B T_lo η c m` ending at `(z_end, tSeq m)`! -/
 theorem colonyStep_build_colorPath {P R U W MailInfo PktVal : Type*}
     (prm : ColonyProgramParams P R U W Color3 MailInfo PktVal)
     {T_lo : ℝ} {η : History 0 (ColonyCellState P R U W Color3 MailInfo PktVal)}
@@ -835,19 +879,12 @@ theorem colonyStep_build_colorPath {P R U W MailInfo PktVal : Type*}
     (htStep : ∀ i : Fin m, T_lo ≤ tSeq i.succ - tSeq i.castSucc)
     (hEvol : ∀ i : Fin m, ∀ z : ℤ,
       η z (tSeq i.succ) = colonyLatticeStep prm (fun y => η y (tSeq i.castSucc)) z)
-    (hNoBirth : ∀ i : Fin m, ∀ z : ℤ,
-      (η z (tSeq i.castSucc)).kind = .vac → (η z (tSeq i.succ)).kind ≠ .vac →
-      ∃ z' : ℤ, (z' = z - (prm.ctx.cfg.B : ℤ) ∨ z' = z + (prm.ctx.cfg.B : ℤ)) ∧
-        (η z' (tSeq i.castSucc)).kind ≠ .vac ∧
-        (η z' (tSeq i.castSucc)).color = (η z (tSeq i.succ)).color)
-    (hAdaptLive : ∀ i : Fin m, ∀ z : ℤ,
-      (η z (tSeq i.castSucc)).kind = .latent →
-      ((η z (tSeq i.succ)).color = (η (z + (prm.ctx.cfg.B : ℤ)) (tSeq i.castSucc)).color →
-        (η (z + (prm.ctx.cfg.B : ℤ)) (tSeq i.castSucc)).kind ≠ .vac ∨
-        (η z (tSeq i.castSucc)).color = (η z (tSeq i.succ)).color) ∧
-      ((η z (tSeq i.succ)).color = (η (z - (prm.ctx.cfg.B : ℤ)) (tSeq i.castSucc)).color →
-        (η (z - (prm.ctx.cfg.B : ℤ)) (tSeq i.castSucc)).kind ≠ .vac ∨
-        (η z (tSeq i.castSucc)).color = (η z (tSeq i.succ)).color))
+    (hNoSpontBirth : ∀ i : Fin m, ∀ z : ℤ,
+      ¬ ((η z (tSeq i.castSucc)).kind = .vac ∧
+         (η (z - (prm.ctx.cfg.B : ℤ)) (tSeq i.castSucc)).kind = .vac ∧
+         (η (z + (prm.ctx.cfg.B : ℤ)) (tSeq i.castSucc)).kind = .vac))
+    (hVacAge0 : ∀ i : Fin m, ∀ y : ℤ,
+      (η y (tSeq i.castSucc)).kind = .vac → (η y (tSeq i.castSucc)).age = 0)
     {z_end : ℤ} (hnv_end : (η z_end (tSeq (Fin.last m))).kind ≠ .vac) :
     ∃ P : ColorPath ColonyCellState.toCellView prm.ctx.cfg.B T_lo η
             (η z_end (tSeq (Fin.last m))).color m,
@@ -877,12 +914,8 @@ theorem colonyStep_build_colorPath {P R U W MailInfo PktVal : Type*}
       rw [← hevLast z_end]; exact hnv_end
     obtain ⟨z_prev, hdist, hnv_prev, hcol_prev⟩ :=
       colonyStep_color_ancestor_step prm cfgPrev z_end
-        (fun hv hnv => by
-          rw [← hevLast z_end] at hnv ⊢
-          exact hNoBirth (Fin.last r) z_end hv (by simpa [Fin.succ_last] using hnv))
-        (fun hlat => by
-          have h := hAdaptLive (Fin.last r) z_end hlat
-          simpa [cfgPrev, Fin.succ_last, hevLast z_end] using h)
+        (hNoSpontBirth (Fin.last r) z_end)
+        (hVacAge0 (Fin.last r))
         hnv_step
     have hcol_eq : (η z_prev (tSeq (Fin.last r).castSucc)).color =
         (η z_end (tSeq (Fin.last (r + 1)))).color := by
@@ -892,8 +925,8 @@ theorem colonyStep_build_colorPath {P R U W MailInfo PktVal : Type*}
       ih (fun i => tSeq i.castSucc)
         (fun i => htStep i.castSucc)
         (fun i z => hEvol i.castSucc z)
-        (fun i z hv hnv => hNoBirth i.castSucc z hv hnv)
-        (fun i z hlat => hAdaptLive i.castSucc z hlat)
+        (fun i z => hNoSpontBirth i.castSucc z)
+        (fun i y => hVacAge0 i.castSucc y)
         hnv_prev
     -- Extend `P0` by appending `(z_end, tSeq (Fin.last (r + 1)))`
     let siteExt : Fin (r + 2) → ℤ := Fin.snoc P0.site z_end

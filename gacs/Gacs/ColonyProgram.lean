@@ -990,6 +990,13 @@ theorem localComputeStep_cond13_3 (prm : ColonyProgramParams P R U W C MailInfo 
   · simp [hu] at hd ⊢
     simp [hd]
 
+/-- Alg. 14.5 creator color helper: copies the live left creator neighbor's color (right-preferring
+tie-break), otherwise the right neighbor's color. Factored out so `split_ifs` on `applyColonyRule`
+retains its exact 3-branch structure. -/
+noncomputable def createNeighborColor (sL sR : ColonyCellState P R U W C MailInfo PktVal) : C :=
+  open Classical in
+  if sL.isLive ∧ sL.creating .right = true then sL.color else sR.color
+
 open Classical in
 /-- Execute a specific program rule `r : ColonyRule` on the radius-1 neighborhood `(sL, s0, sR)`.
 This defines the exact transition semantics of EVERY rule in the colony program! -/
@@ -1022,7 +1029,11 @@ noncomputable def applyColonyRule (prm : ColonyProgramParams P R U W C MailInfo 
   | .create =>
     if s0.kind = .vac ∧ ((sL.isLive ∧ sL.creating .right = true) ∨ (sR.isLive ∧ sR.creating .left = true)) then
       { s0 with cell14 := { s0.cell14 with ext := { s0.cell14.ext with
-          base := { s0.cell14.ext.base with kind := .latent, doomed := false, growing := fun _ => false } } } }
+          base := { s0.cell14.ext.base with
+            kind := .latent
+            color := createNeighborColor sL sR
+            doomed := false
+            growing := fun _ => false } } } }
     else if s0.isLive then
       { s0 with cell14 := { s0.cell14 with ext := { s0.cell14.ext with
           base := { s0.cell14.ext.base with creating := fun j => !s0.adj.get j } } } }
@@ -2251,6 +2262,61 @@ theorem colonyRule_computePayload_preserves_structure
       localComputeStep_color, localComputeStep_frozen, localComputeStep_dying0,
       localComputeStep_creating, and_self]
   · simp only [hlive, ite_false, and_self]
+
+/-- **Alg. 14.5 (`Create`) Color Inheritance on Vacant Cells:**
+When a vacant cell (`s0.kind = .vac`) is created by a live neighbor with `creating = true`,
+the resulting `.latent` cell inherits the live creator neighbor's color (with right-preferring
+tie-break: left neighbor creating right takes priority over right neighbor creating left). -/
+theorem colonyRule_create_vac_copies_creator_color
+    (prm : ColonyProgramParams P R U W C MailInfo PktVal)
+    {sL s0 sR : ColonyCellState P R U W C MailInfo PktVal}
+    (hvac : s0.kind = .vac)
+    (hcr : (sL.isLive ∧ sL.creating .right = true) ∨ (sR.isLive ∧ sR.creating .left = true)) :
+    let s' := applyColonyRule prm .create sL s0 sR
+    s'.kind = .latent ∧
+    ((sL.isLive ∧ sL.creating .right = true ∧ s'.color = sL.color) ∨
+     (sR.isLive ∧ sR.creating .left = true ∧ s'.color = sR.color)) := by
+  dsimp only
+  unfold applyColonyRule
+  have hcond : s0.kind = .vac ∧
+      ((sL.isLive ∧ sL.creating .right = true) ∨ (sR.isLive ∧ sR.creating .left = true)) :=
+    ⟨hvac, hcr⟩
+  rw [ite_eq_left hcond]
+  refine ⟨rfl, ?_⟩
+  by_cases hL : sL.isLive ∧ sL.creating .right = true
+  · left
+    refine ⟨hL.1, hL.2, ?_⟩
+    change createNeighborColor sL sR = sL.color
+    unfold createNeighborColor
+    exact ite_eq_left hL
+  · right
+    have hR : sR.isLive ∧ sR.creating .left = true := hcr.resolve_left hL
+    refine ⟨hR.1, hR.2, ?_⟩
+    change createNeighborColor sL sR = sR.color
+    unfold createNeighborColor
+    exact ite_eq_right hL
+
+/-- Exact specialization of `colonyRule_create_vac_copies_creator_color` to `colonyStep`:
+whenever a vacant cell becomes non-vacant via `.create`, it becomes `.latent` and inherits
+the color of a live adjacent creating neighbor (`sL` or `sR`). -/
+theorem colonyStep_create_vac_copies_creator_color
+    (prm : ColonyProgramParams P R U W C MailInfo PktVal)
+    {sL s0 sR : ColonyCellState P R U W C MailInfo PktVal}
+    (hvac : s0.kind = .vac)
+    (hcr : (sL.isLive ∧ sL.creating .right = true) ∨ (sR.isLive ∧ sR.creating .left = true)) :
+    let s' := colonyStep prm sL s0 sR
+    selectColonyRule prm sL s0 sR = .create ∧
+    s'.kind = .latent ∧
+    ((sL.isLive ∧ sL.creating .right = true ∧ s'.color = sL.color) ∨
+     (sR.isLive ∧ sR.creating .left = true ∧ s'.color = sR.color)) := by
+  have hsel : selectColonyRule prm sL s0 sR = .create := by
+    unfold selectColonyRule
+    simp only [hvac, hcr, ↓reduceIte]
+  dsimp only
+  refine ⟨hsel, ?_⟩
+  unfold colonyStep
+  rw [hsel]
+  exact colonyRule_create_vac_copies_creator_color prm hvac hcr
 
 end DynamicLemmas
 

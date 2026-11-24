@@ -2273,9 +2273,11 @@ structure Lemma_11_7_SelfOrgFamily where
   hC_fin : 1 ≤ C_fin
   C_time : ℝ
   hC_time : 1 ≤ C_time
-  /-- For any `p : Params` with `R_min ≤ p.R` and `p.shift = 2`, Lemma 11.7 supplies `(P₀, F, q)`
+  /-- For any `p : Params` with `960 ≤ p.R`, `R_min ≤ p.R`, `p.shift = 2`,
+  `2 * Sec10.cDam ≤ p.cDam`, and `p.R^2 * logb 2 (p.U' 1) ≤ p.c₀`, Lemma 11.7 supplies `(P₀, F, q)`
   and per-level Lemma 21.8 / 21.14 / 21.4 cause bounds. -/
-  build : ∀ (p : Params), R_min ≤ p.R → p.shift = 2 →
+  build : ∀ (p : Params), 960 ≤ p.R → R_min ≤ p.R → p.shift = 2 →
+    2 * Sec10.cDam ≤ p.cDam → p.R ^ 2 * Real.logb 2 (p.U' 1) ≤ p.c₀ →
     ∃ (Cap : ℕ) (P₀ : TransitionMatrix (BitString Cap)) (F : Field Cap)
       (q : F.Value → BitString Cap) (ε_sim : ℝ),
       0 < ε_sim ∧
@@ -2313,7 +2315,8 @@ structure Lemma_11_7_ContinuousSelfOrgFamily where
   hC_last : 1 ≤ C_last
   C_time : ℝ
   hC_time : 1 ≤ C_time
-  build : ∀ (p : Params), R_min ≤ p.R → p.shift = 2 →
+  build : ∀ (p : Params), 960 ≤ p.R → R_min ≤ p.R → p.shift = 2 →
+    2 * Sec10.cDam ≤ p.cDam → p.R ^ 2 * Real.logb 2 (p.U' 1) ≤ p.c₀ →
     ∃ (Cap : ℕ) (R₀ : RateMatrix (BitString Cap)) (F : Field Cap)
       (q : F.Value → BitString Cap) (ε_sim : ℝ),
       0 < ε_sim ∧
@@ -2346,7 +2349,8 @@ structure Lemma_11_7_ReliableCompFamily {A : Type} [Fintype A]
   hC_td : 1 ≤ C_td
   C_fin : ℝ
   hC_fin : 1 ≤ C_fin
-  build : ∀ (p : Params), R_min ≤ p.R → p.shift = 2 →
+  build : ∀ (p : Params), 960 ≤ p.R → R_min ≤ p.R → p.shift = 2 →
+    2 * Sec10.cDam ≤ p.cDam → p.R ^ 2 * Real.logb 2 (p.U' 1) ≤ p.c₀ →
     ∃ (Cap : ℕ) (Tr' : DetTr (BitString Cap))
       (_input' output' : BitString Cap → StdSym)
       (s₀ : BitString Cap) (setColor : BitString Cap → ColorVal → BitString Cap)
@@ -2498,15 +2502,35 @@ theorem theorem_3_3_fin_large_of_lemma_11_7
         dsimp [C]; linarith
       exact le_trans (le_trans hle_cont hstor) htot
 
-/-- Helper: constructing a concrete `Sec11.Params` with given `R ≥ 20` and `shift = 2`. -/
-private def mkParamsShift2 (R : ℝ) (hR : 20 ≤ R) : Params where
+/-- Helper: constructing a concrete `Sec11.Params` with given `R ≥ 960`, `shift = 2`,
+`cDam = 2 * Sec10.cDam`, and `c₀ = R ^ 2 * Real.logb 2 (R ^ 6) + 1` (matching
+`MainTheorems.natParamsShift2`, `Sec20.Full.lemma_11_7_robust_simulation`, and
+`Sec11.Params.lemma_11_6`). -/
+private noncomputable def mkParamsShift2 (R : ℝ) (hR : 960 ≤ R) : Params where
   R := R
-  cDam := 1
-  c₀ := 1
+  cDam := 2 * Sec10.cDam
+  c₀ := R ^ 2 * Real.logb 2 (R ^ (6 : ℕ)) + 1
   shift := 2
   hR := by linarith
-  hcDam := le_refl 1
-  hc₀ := by norm_num
+  hcDam := by linarith [Sec10.cDam_ge_one]
+  hc₀ := by
+    have hR1 : (1 : ℝ) ≤ R ^ (6 : ℕ) := one_le_pow₀ (by linarith)
+    have hlog : 0 ≤ Real.logb 2 (R ^ (6 : ℕ)) := Real.logb_nonneg (by norm_num) hR1
+    nlinarith [sq_nonneg R]
+
+private theorem mkParamsShift2_ready (R : ℝ) (hR : 960 ≤ R) :
+    let p := mkParamsShift2 R hR
+    960 ≤ p.R ∧ p.shift = 2 ∧ 2 * Sec10.cDam ≤ p.cDam ∧
+    p.R ^ 2 * Real.logb 2 (p.U' 1) ≤ p.c₀ := by
+  dsimp only [mkParamsShift2]
+  refine ⟨hR, rfl, le_rfl, ?_⟩
+  have hU1 : (mkParamsShift2 R hR).U' 1 = R ^ (6 : ℕ) := by
+    rw [(mkParamsShift2 R hR).U'_eq (le_refl 1)]
+    dsimp only [mkParamsShift2]
+    norm_num
+  change R ^ 2 * Real.logb 2 ((mkParamsShift2 R hR).U' 1) ≤ R ^ 2 * Real.logb 2 (R ^ (6 : ℕ)) + 1
+  rw [hU1]
+  linarith
 
 /-- **Theorem 3.1 (Finite & infinite space, repaired large-`N` `Theorem_3_1_FinStmtLarge`):**
 Genuinely chooses `p.R` via `exists_R_for_poly_decay_general` + `U'_mul_sigmaShift_lt_exp_half`,
@@ -2517,21 +2541,24 @@ and derives `t * ε^{h₀(N, c₂)}` from `finite_space_eps_bound_of_params`! -/
 theorem theorem_3_1_fin_large_of_lemma_11_7 (W : Lemma_11_7_SelfOrgFamily) :
     Theorem_3_1_FinStmtLarge := by
   intro c₁ hc₁
-  -- Step 1: Choose R large enough for (a) U'_n σ̃_n < exp(-R n² / 2) and (b) polynomial decay c₁
+  -- Step 1: Choose R ≥ 960 large enough for (a) U'_n σ̃_n < exp(-R n² / 2) and (b) polynomial decay c₁
   obtain ⟨R_org, hR_org20, hU_sig⟩ :=
     U'_mul_sigmaShift_lt_exp_half (C_org := W.C_org) (by linarith [W.hC_org]) 2
   set C_log : ℝ := max (Real.log (W.C_time * W.tHi₁ + 1) + 7 + 2) 14
   have hC_log_pos : 0 < C_log := lt_of_lt_of_le (by norm_num) (le_max_right _ _)
   obtain ⟨R, hR_ge, hR_poly⟩ :=
-    exists_R_for_poly_decay_general (A := c₁ * (2 * C_log)) (by positivity) (max W.R_min R_org)
-  have hR_20 : 20 ≤ R := le_trans (le_max_left _ _) hR_ge
-  have hR_min : W.R_min ≤ R := le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hR_ge)
-  have hR_org : R_org ≤ R := le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hR_ge)
-  let p : Params := mkParamsShift2 R hR_20
+    exists_R_for_poly_decay_general (A := c₁ * (2 * C_log)) (by positivity)
+      (max 960 (max W.R_min R_org))
+  have hR_960 : 960 ≤ R := le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hR_ge)
+  have hR_min : W.R_min ≤ R :=
+    le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hR_ge))
+  have hR_org : R_org ≤ R :=
+    le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hR_ge))
+  let p : Params := mkParamsShift2 R hR_960
   have hpR : p.R = R := rfl
-  have hpShift : p.shift = 2 := rfl
+  obtain ⟨hp960, hpShift, hpcDam, hpc0⟩ := mkParamsShift2_ready R hR_960
   -- Step 2: Instantiate the Lemma 11.7 self-organizing amplifier at `p`
-  obtain ⟨Cap, P₀, F, q, ε_sim, hε_sim, hbuild⟩ := W.build p hR_min hpShift
+  obtain ⟨Cap, P₀, F, q, ε_sim, hε_sim, hbuild⟩ := W.build p hp960 hR_min hpShift hpcDam hpc0
   -- Step 3: Derive C, c₂, N₀, ε₀ purely from `Sec11.Params`
   obtain ⟨ε₁, hε₁_pos, _, hlin_all⟩ := eps''_sum_linear_in_eps p
   obtain ⟨ε₂, hε₂_pos, _, hU2_eps⟩ := U'_sq_eps_le_C_mul_eps p
@@ -2670,14 +2697,17 @@ theorem theorem_3_2_of_lemma_11_7 (W : Lemma_11_7_ContinuousSelfOrgFamily) : The
     have : 0 ≤ Real.log (W.C_time * W.tHi₁ + 1) := Real.log_nonneg (by nlinarith [W.hC_time, W.htHi₁])
     linarith
   obtain ⟨R, hR_ge, hR_poly⟩ :=
-    exists_R_for_poly_decay_general (A := (2 : ℝ) * (2 * C_log)) (by positivity) (max W.R_min R_org)
-  have hR_20 : 20 ≤ R := le_trans (le_max_left _ _) hR_ge
-  have hR_min : W.R_min ≤ R := le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hR_ge)
-  have hR_org : R_org ≤ R := le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hR_ge)
-  let p : Params := mkParamsShift2 R hR_20
+    exists_R_for_poly_decay_general (A := (2 : ℝ) * (2 * C_log)) (by positivity)
+      (max 960 (max W.R_min R_org))
+  have hR_960 : 960 ≤ R := le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hR_ge)
+  have hR_min : W.R_min ≤ R :=
+    le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hR_ge))
+  have hR_org : R_org ≤ R :=
+    le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hR_ge))
+  let p : Params := mkParamsShift2 R hR_960
   have hpR : p.R = R := rfl
-  have hpShift : p.shift = 2 := rfl
-  obtain ⟨Cap, R₀, F, q, ε_sim, hε_sim, hbuild⟩ := W.build p hR_min hpShift
+  obtain ⟨hp960, hpShift, hpcDam, hpc0⟩ := mkParamsShift2_ready R hR_960
+  obtain ⟨Cap, R₀, F, q, ε_sim, hε_sim, hbuild⟩ := W.build p hp960 hR_min hpShift hpcDam hpc0
   obtain ⟨ε₁, hε₁_pos, _, hlin_all⟩ := eps''_sum_linear_in_eps p
   obtain ⟨ε₂, hε₂_pos, _, hU2_eps⟩ := U'_sq_eps_le_C_mul_eps p
   set ε₀ : ℝ := min ε_sim (min ε₁ ε₂)
@@ -2764,9 +2794,9 @@ private theorem theorem_6_1_fin_large_core (slowdown : ℝ → ℝ → ℝ)
     Theorem_6_1_FinStmtLarge slowdown (if usePaper then finiteErrRatePaper else finiteErrRate) := by
   intro A _ M δ hδ
   let w := W A M
-  -- Choose R large enough that `w.C_org * thetaShift R 1 < δ / 3`
-  set R : ℝ := max (max 20 w.R_min) (Real.log (3 * w.C_org / δ + 1) + 1)
-  have hR_20 : 20 ≤ R := le_trans (le_max_left _ _) (le_max_left _ _)
+  -- Choose R ≥ 960 large enough that `w.C_org * thetaShift R 1 < δ / 3`
+  set R : ℝ := max (max 960 w.R_min) (Real.log (3 * w.C_org / δ + 1) + 1)
+  have hR_960 : 960 ≤ R := le_trans (le_max_left _ _) (le_max_left _ _)
   have hR_min : w.R_min ≤ R := le_trans (le_max_right _ _) (le_max_left _ _)
   have hR_δ : Real.log (3 * w.C_org / δ + 1) < R :=
     lt_of_lt_of_le (by linarith) (le_max_right _ _)
@@ -2788,9 +2818,10 @@ private theorem theorem_6_1_fin_large_core (slowdown : ℝ → ℝ → ℝ)
       have hdiv : (3 * w.C_org / δ) * δ = 3 * w.C_org := div_mul_cancel₀ _ hδ.ne'
       linarith
     exact lt_trans hmul hfrac
-  let p : Params := mkParamsShift2 R hR_20
+  let p : Params := mkParamsShift2 R hR_960
+  obtain ⟨hp960, hpShift, hpcDam, hpc0⟩ := mkParamsShift2_ready R hR_960
   obtain ⟨Cap, Tr', input', output', s₀, setColor, ψ_star, c₁, ε_sim, hc₁, hε_sim, hlen, hbuild⟩ :=
-    w.build p hR_min rfl
+    w.build p hp960 hR_min hpShift hpcDam hpc0
   obtain ⟨ε₁, hε₁_pos, _, hlin_all⟩ := eps''_sum_linear_in_eps p
   obtain ⟨c₂, N₀, ε₂, hc₂, hε₂_pos, _, hfin_eps⟩ :=
     finite_space_eps_bound_of_params p w.hC_fin
