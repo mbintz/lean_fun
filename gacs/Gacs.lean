@@ -14,6 +14,7 @@ import Gacs.Sec13_LocalConsistency
 import Gacs.Sec14_KillingCreation
 import Gacs.Sec15_Gaps
 import Gacs.Sec16_Attribution
+import Gacs.Sec16_SharpProgress
 import Gacs.Sec17_Healing
 import Gacs.Sec18_Communication
 import Gacs.Sec19_Computation
