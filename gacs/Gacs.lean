@@ -29,3 +29,4 @@ import Gacs.Sec21_SelfOrganization
 import Gacs.Sec21_ColonyBridge
 import Gacs.MainTheorems
 import Gacs.Sec21_SelfOrgHooks
+import Gacs.Sec20_ReliableCompHooks
