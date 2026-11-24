@@ -64,3 +64,21 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
 
 10. **Unstated hypothesis $\Delta \ge 1$ for $p_1 < p_2$ (Definition 12.10, p. 119, eqs. (12.5)–(12.8)):**
     - With $\text{heal-span} = 2\Delta + 1$, $p_1 = 4\lambda p_0$, and $p_2 = 2(2\Delta + 1)\lambda p_0$, the strict inequality $p_1 < p_2$ holds if and only if $\Delta \ge 1$ ($\text{heal-span} \ge 3$; automatically satisfied in §15).
+
+---
+
+## Section 6 & Section 3 (Finite Space, Ergodicity & Relaxation Time)
+
+11. **Off-by-one in Markov operator cylinder formula (6.2) (Definition 6.3, p. 53):**
+    - Manuscript writes $(P\mu)(s) = \sum_{r \in S^{2n+1}} \prod_{j = -n+1}^{n-1} P(s_j, (r_{j-1}, r_j, r_{j+1})) \mu(r)$.
+    - The product over $j \in [-n+1, n-1]$ computes $(P\mu)(s)$ on $\Lambda(n - 1)$ rather than $\Lambda(n)$ (relative to Notation 6.1).
+
+12. **Off-by-one time index in proof of Lemma 6.11 (p. 56):**
+    - With $r = r_\infty(n, \delta) = \sup\{t : D_\infty^n(t) > \delta\}$, the manuscript claims it suffices to show $D_m^n(r) \le D_\infty^n(r)$. When $D_\infty^n(r) > \delta$, this alone does not rule out $D_m^n(r + 1) > \delta$; one needs $D_m^n(r + 1) \le D_\infty^n(r + 1) \le \delta$.
+    - **Impact:** Harmless; the hypothesis $r < (m - 1)/2 - n$ still suffices because for $t = r + 1$ steps, the time-1 dependency box $\Lambda(n + r)$ has width $2(n + r) + 1 < m$ (injective mod $m$), while time-0 wrapping is absorbed automatically by the $m$-periodic lift $\nu_\infty$ (proved in `Gacs/Sec06_FiniteSpace.lean`).
+
+13. **Missing hypotheses in Definition 6.13 (*strongly not forgetful*, p. 57):**
+    - Manuscript defines $P$ as strongly not forgetful if it has "two disjoint (weakly) closed translation-invariant sets of measures", omitting that the sets must be *nonempty* and consist of *$P$-invariant* measures (without mentioning $P$, the definition holds vacuously for every $P$).
+
+14. **Omitted base term and time factor in finite-space clause of Theorem 3.1 (p. 21):**
+    - Manuscript writes "at time $t$, the probability of forgetting it at time $t$ is bounded by $\varepsilon^{h_0(N, c_2)}$", omitting the $f(t) + O(\varepsilon)$ base term and linear factor $t$ (both of which appear in Theorems 3.3 and 6.1 and are required by the immediately following sentence asserting lifetime exponential in $h_0(N, c_2)$).
