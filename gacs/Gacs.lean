@@ -21,5 +21,6 @@ import Gacs.Sec18_Communication
 import Gacs.Sec19_Computation
 import Gacs.ColonyProgram
 import Gacs.Sec20_RobustSimulation
+import Gacs.Sec20_FullLemma11_7
 import Gacs.Sec21_ColorControl
 import Gacs.Sec21_SelfOrganization

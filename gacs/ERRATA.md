@@ -307,3 +307,11 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
 53. **Minor typos in Sections 21.3–21.4 (pp. 216–224):**
     - Lemma 21.14 (p. 216–217): statement writes $(C_1 Q \sigma)^2$ while proof derives $(3 C_1 Q)^2 \sigma^2$ (`lemma_21_14_self_organization` proves the stronger $(3 C_1 Q)^2$ bound).
     - Proof of Theorem 7.6 (pp. 221–223): Part 4 writes $(2 C_1 + 7)\theta_l$ for $(4 C_1 + 9)\theta_l$; Part 5 writes $(2 C_1 + 3)\theta_k$ for $(4 C_1 + 5)\theta_k$; typos $J_l \to J_1$ (line 9972), $[n_l - a_k, \dots) \to [n_l + a_k, \dots)$ (line 9974), $A_{l,2} \to A_{i,2}$ (line 10055), and $\eta^{l+1}$ at $v_{l+1} \to \eta^k$ at $v_k$ (line 10079).
+
+---
+
+## Section 11 / Section 20 Parameter Alignment
+
+54. **`(1 + w_k)^2` factor in Lemma 10.5 damage-squaring vs. eq. (11.8) (`Sec20_FullLemma11_7.lean`):**
+    - Equation (11.5) gives $T^{\bullet,k+1}/T^{\bullet,k} = U'_k(1 + w_k) > U'_k$ with $w_k = R Q_k / U'_k \le 1/R$, whereas eq. (11.8) writes $\varepsilon_{k+1} = c_{\mathrm{Dam}}(Q_k U'_k \varepsilon_k)^2$ without the $(1 + w_k)^2$ factor from Lemma 10.5.
+    - **Fix:** Taking $p.c_{\mathrm{Dam}} \ge (1 + 1/R)^2 \cdot c_{\mathrm{Dam}}^{\mathrm{Lem\,10.5}}$ (e.g., $p.c_{\mathrm{Dam}} \ge 2\,c_{\mathrm{Dam}}^{\mathrm{Lem\,10.5}}$ for all $R \ge 3$) absorbs $(1 + w_k)^2$ cleanly into the constant `p.cDam` (`level_restoration_eps_bound`, `cDam_cond_of_two_mul` in `Gacs/Sec20_FullLemma11_7.lean`).
