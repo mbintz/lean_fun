@@ -32,7 +32,7 @@ Target manuscript: [`0003117v2.pdf`](./0003117v2.pdf) (arXiv:math/0003117v2, Jan
 
 ### Phase 4 — Deterministic Colony Self-Stabilization Engine (§§12–20 $\implies$ `Lemma 11.7`)
 - [x] `Gacs/Sec12_ProgramOutline.lean` — Info track (`Def 12.1`), cell fields & exact strength `LinearOrder` (`Vac < Latent < Germ < Channel_{-1} < Channel_1 < Growth_{-1} < Growth_1 < Member`, eq. (12.1)), colonies & space-consistency (`Defs 12.3–12.4`), work-period phases (`Alg 12.1`, eq. (12.3)), delays $0 < p_0 < p_1 < p_2 < p_3$ (`Def 12.10`), countdown timer & rule `Finish` (`ValidCell`, `Conds 12.5, 12.6, 12.9`).
-- [ ] `Gacs/Sec13_LocalConsistency.lean` — Local maintenance, fitting neighbors, edges (`Lemmas 13.12, 13.14`).
+- [x] `Gacs/Sec13_LocalConsistency.lean` — Local maintenance (`Def 13.1`, `Ex 13.2`, `Cond 13.3`), color fitting (`ColorFit`, `Color3`), time consistency (`Def 13.5`, eq. (13.2)), siblings (`Def 13.6`), domains/depth (`Defs 13.7–13.8`), `Watch-depth`/`Loc-maintain`/`March` (`Algs 13.1–13.3`, `Cond 13.10`), protected/exposed edges & multi-domains (`Defs 13.11, 13.13`), and **`Lemmas 13.12, 13.14`** (plus machine-verified counterexamples for Errata #19–20).
 - [ ] `Gacs/Sec14_KillingCreation.lean` — Killing, Birth, Creation (`Lemmas 14.6, 14.7`), germ growth, healing rules, continuity (`Lemmas 14.17–14.19`: Exposing, Parent, Glue).
 - [ ] `Gacs/Sec15_Gaps.lean` — Paths (`Lemma 15.3` Crossing, `Lemma 15.5` Skirting, `Lemma 15.8`), **Running Gaps** (`Lemma 15.12`, `Cor 15.13`), Healing Cause (`15.14`), Bad Gap Opening & Inference (`15.16, 15.17`).
 - [ ] `Gacs/Sec16_Attribution.lean` — Cover (`16.1`), **`Lemma 16.3` (Attribution)**, Colony Trace-back (`16.4`), Progress (`Cor 16.5`).

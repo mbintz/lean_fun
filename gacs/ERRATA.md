@@ -95,3 +95,25 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
 16. **Missing time-marking bit in Corollary 8.11 (pp. 78–79):**
     - Raw Marching Soldiers `marchTr` returns $s_0$ unchanged when blocked by a lagging neighbor, violating `Prim-var`'s time-marking condition eq. (7.24).
     - **Fix:** Augment `MarchState` with a 1-bit `tick` toggle (`marchTickTr` in `Gacs/Sec08_Synchronization.lean`), which satisfies eq. (7.24) unconditionally while preserving the exact Marching Soldiers simulation.
+
+---
+
+## Section 13 (Local Consistency)
+
+17. **Wrong equation reference for $\Delta$ in Definition 13.1 (p. 122):**
+    - Manuscript cites `(15.3)` (`split-n`) for $\Delta$ instead of `(13.4)` ($\Delta = 5$).
+
+18. **Ambiguous connective in Definition 13.6 (p. 124) & typos in Remark 13.7 / Algorithm 13.1 (pp. 124–125):**
+    - Definition 13.6 writes "if one of the following properties holds" for items 1)–4), whereas `(1) ∨ (2)` is disjunctive while liveness, `(3)` fitting colors, `(4)` germ `G-size`/`Dominant`, and agreement in stable locally maintained fields are conjunctive (and the `Age = 0` cell in `(2)` must be `Member` from `Finish`).
+    - Remark after Definition 13.7 omits `≤ c + 1` in `Fit_1(c, d)`.
+    - Algorithm 13.1 (`Watch-depth`) writes `Addr = e_j` instead of `Addr mod Q = e_j` (and has typo `Depth_{j.F}` instead of `Depth_{j,F}`).
+
+19. **Omitted boundary ages (`Age = 0`, `Age = grow-start`) in Lemma 13.12 (p. 127):**
+    - Definition 13.11's post-expansion growth protection requires `j` to match the growth direction (`Growth_j`, not `Growth_{-j}`).
+    - Lemma 13.12's proof cites an "address-dependent nature of expansion periods in Def. 12.7" (Def. 12.7 is age/kind-only; address-dependent monotonicity comes from Def. 13.5).
+    - Counterexample (`erratum_13_12_counterexample_growStart` in `Gacs/Sec13_LocalConsistency.lean`): without excluding `Age(x) ∈ {0, grow-start}`, `x = Channel_{-1}` at `Addr = -2, Age = grow-start` is a left exposed edge, while its right sibling `y = Growth_{-1}` at `Addr = -1, Age = grow-start + 1` is not a left colony endcell and becomes a **protected** left edge when `x` dies.
+    - **Fix:** Exclude `Age(x) = 0` and `Age(x) = grow-start` (automatically satisfied whenever `Age(x) > grow-end`).
+
+20. **Center-cell age & growth-step subtleties in Lemma 13.14 (pp. 127–128):**
+    - Counterexample (`erratum_13_14_center_age_exceeds_growEnd` in `Gacs/Sec13_LocalConsistency.lean`): in Lemma 13.14(a), both edge cells of a size-3 doubly protected germ domain can lie in their expansion period `(0, grow-end]` (at `Age = grow-end`) while the center cell at `⌊Q/2⌋` has `Age = grow-end + 1 > grow-end` (not in its expansion period).
+    - In Lemma 13.14(b), growing by `< d` steps must mean *total* growth `< d` (preserving size `< Q`), and expanding germs of size `< 3` can also enter the protected germ exception after `< d` growth steps.
