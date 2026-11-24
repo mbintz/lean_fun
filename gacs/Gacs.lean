@@ -8,6 +8,7 @@ import Gacs.Sec06_GacsReif
 import Gacs.Sec07_Media
 import Gacs.Sec08_Synchronization
 import Gacs.Sec10_RobustMedia
+import Gacs.Sec10_BaseLevel
 import Gacs.Sec11_Parameters
 import Gacs.Sec12_ProgramOutline
 import Gacs.Sec13_LocalConsistency
