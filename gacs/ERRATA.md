@@ -155,3 +155,24 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
     - Machine-verified (`erratum_19_proc_payload_packet_count` in `Gacs/Sec19_Computation.lean`): under `Sec11.Params` for any level $k \ge 1$, $P_k - 1 < P_{k+1} - 1$, so $k = +1$ strictly misses the rightmost track packet $\mathrm{Payload}'_{P^* - 1}$.
     - **Fix:** Replace $P - 1$ by $P^* - 1$.
     - *(Minor Section 19 typos noted: eq. (19.7) on p. 185 drops the factor of 2 on $KQ$ when subtracting both unsafe endpoints, printing $KQ(2RP^* - 1)$ instead of $2KQ(RP^* - 1)$; Algorithm 19.6 swaps arguments 2 and 3 of `Check_0` vs eq. (19.5); Algorithm 19.7 prints `Cpt.Vote_r.Pl-commands`; Algorithm 19.11 drops subscript $i$ on `Payload_i`.)*
+
+---
+
+## Section 14 (Killing, Creation, Growth, Healing, and Continuity)
+
+27. **Arithmetic/variable typos and delay mismatches in Lemma 14.7 proof (p. 132):**
+    - **Variable/arithmetic typos:** Writes $t_3 = t_2 + \tau_0 + T^\bullet = t_1 + \tau_0 + 5T^\bullet$ (actually $t_1 + \tau_0 + 3T^\bullet \le t_0 + \tau_0 + 5T^\bullet$), repeats $t_1$ in $t_4 = t_3 + 2T^\bullet = t_1 + \tau_0 + 7T^\bullet$, and references an undefined $t_6$ in $t_6 + 2T^\bullet = t_0 + \tau_0 + 11T^\bullet$ (meant $t_5 + 2T^\bullet$).
+    - **Delay mismatches:** `Create(1)` sets $\mathrm{Creating}_1 \leftarrow_{p_0} 1$ (takes $\tau_0$, not $2T^\bullet$); `Adapt(2)` invokes $\mathrm{Die}(p_1)$ (takes $2\tau_1$ under Cond. 14.16(a), not $\tau_0$); and Condition 10.16(f) requires an obstacle-free window of width $3T^\bullet$ (not $2T^\bullet$).
+    - **Fix:** `lemma_14_7_general` in `Gacs/Sec14_KillingCreation.lean` proves the general 3-stage elimination argument, instantiated to both the paper's window $J = (t_0, t_0 + \tau_0 + 11T^\bullet]$ (`lemma_14_7_paper_window`) and the repaired full-delay window $J = (t_0, t_0 + \tau_0 + 2\tau_1 + 12T^\bullet]$ (`lemma_14_7_repaired_window`).
+
+28. **Unsigned absolute value in Algorithm 14.17(2) (`Freeze`, p. 139):**
+    - Algorithm 14.17(2) prints `if 1 ≤ |Frozen^j| < Δ and (j = -1 or not 1 ≤ |Frozen^{-j}| < Δ) then Frozen ←_1 Frozen^j + j`, contradicting the prose on pp. 138–139 and eq. (14.6), which require the signed propagation guard $1 \le j \cdot \mathrm{Frozen}^j < \Delta$.
+    - Counterexample (`erratum_14_17_freeze_abs_sign` in `Gacs/Sec14_KillingCreation.lean`): with $\mathrm{Frozen}(x - B) = +2$ and $\mathrm{Frozen}(x + B) = 0$ ($\Delta \ge 3$), the literal `|Frozen^j|` rule wrongly sets $\mathrm{Frozen}(x) = +1$ instead of $0$.
+    - **Fix:** Replace $1 \le |\mathrm{Frozen}^j| < \Delta$ by $1 \le j \cdot \mathrm{Frozen}^j < \Delta$ (`freezePropGuard` & `freeze_eq_14_6_waves`).
+
+29. **Modulus typo (`Addr mod U` instead of `Addr mod Q`) in Algorithm 14.21 (`End-heal`, p. 142):**
+    - Prints `0 < |e_j - (Addr mod U))| ≤ heal-span` (also with an unmatched closing parenthesis) instead of `0 < |e_j - (Addr mod Q)| ≤ heal-span`, since $e_{-1} = 0, e_1 = Q - 1$ are colony addresses modulo $Q$.
+
+30. **Observation-interval upper bound typo in Lemma 14.18 (p. 144):**
+    - Lemma 14.18 writes $t' \in (u - 3T^\bullet, u - T_\bullet / 2]$, whereas Condition 10.16(e) (p. 105) yields $t' \in (u - 3T^\bullet, u - T_\bullet / 4]$.
+    - *(Minor harmless note in Lemma 14.6 proof, p. 131: cites minimum dying delay $p_0$, whereas `Die(p)` is always invoked with $p \ge p_1 > p_0$.)*
