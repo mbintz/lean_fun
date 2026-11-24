@@ -176,3 +176,20 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
 30. **Observation-interval upper bound typo in Lemma 14.18 (p. 144):**
     - Lemma 14.18 writes $t' \in (u - 3T^\bullet, u - T_\bullet / 2]$, whereas Condition 10.16(e) (p. 105) yields $t' \in (u - 3T^\bullet, u - T_\bullet / 4]$.
     - *(Minor harmless note in Lemma 14.6 proof, p. 131: cites minimum dying delay $p_0$, whereas `Die(p)` is always invoked with $p \ge p_1 > p_0$.)*
+
+---
+
+## Section 15 (Paths and Running Gaps)
+
+31. **Rate-inequality drop of $+1$ in $\tau_2$ and $T_\bullet$/$T^\bullet$ typo in Lemma 15.12 (p. 157):**
+    - Equation (15.11) has rate $1/(3\tau_2)$ with $\tau_2 = (p_2 + 1)T^\bullet$, yet the combining calculation on p. 157 silently drops the $+1$ to write $1/(3p_2 T^\bullet) - 1/(p_3 T_\bullet)$ and prints $1/(3p_3 T_\bullet)$ instead of $1/(3p_3 T^\bullet)$ at the final step.
+    - Machine-verified counterexample (`erratum_15_12_tau2_vs_tau3` in `Gacs/Sec15_Gaps.lean`): with literal $\tau_2 = (p_2 + 1)T^\bullet$ at $\Delta = 5$ ($\mathrm{heal\text{-}span} = 11$), $\lambda = 1$, $T_\bullet = T^\bullet = 1$, $1/(3\tau_2) - 1/(p_3 T_\bullet) = 107/146520 < 1/1323 = 1/(3\tau_3)$.
+    - **Fix:** Using exact $\tau_2$, the repaired bound $1/(3\tau_2) - 1/(p_3 T_\bullet) \ge 1/(4\tau_3)$ holds unconditionally (`lemma_15_12_rate_tau2_repaired`).
+
+32. **Island-loss accounting discrepancies in Steps 3 & 5 of Lemma 15.12 (pp. 157–159):**
+    - In Step 3, the prose bounds the island's total gap reduction by $(\mathrm{island\text{-}size} + 10)B$, whereas the displayed inequality writes $(2\,\mathrm{island\text{-}size} + 19)B$.
+    - In Step 5, adding two Part-2 losses ($-2$ each) to the displayed $-19$ yields $-23$, not $-21$ (whereas adding $-4$ to the prose's $-10$ yields $-14 < -21$, making eq. (15.1)'s $\mathrm{gap\text{-}lb}$ safe under the prose bound). Step 5 also omits the island height $u_1 - u_0$ from $|v_n - v_0 - \mathrm{purge\text{-}t}|_+$.
+
+33. **Minor inequalities in Section 15.1 (pp. 148–150):**
+    - Lemma 15.5 proof (p. 148) writes $\Delta < p_0$, whereas at $\Delta = 5, \lambda = 1$ we have $p_0 = 5 = \Delta$; only $\Delta \le p_0$ is needed (`skirting_purge_time_le`).
+    - Lemma 15.8(a) (p. 149) writes total space projection $< 2.1 QB$ for a path passing through up to 3 colonies; Lemma 15.8(b) (p. 150) uses parental-link duration $\ge T_\bullet / 2$ (mirroring Erratum #30 vs. Condition 10.16(e)'s $T_\bullet / 4$).
