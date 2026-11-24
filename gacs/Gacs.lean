@@ -19,5 +19,6 @@ import Gacs.Sec17_Healing
 import Gacs.Sec17_HealingDynamics
 import Gacs.Sec18_Communication
 import Gacs.Sec19_Computation
+import Gacs.ColonyProgram
 import Gacs.Sec20_RobustSimulation
 import Gacs.Sec21_ColorControl

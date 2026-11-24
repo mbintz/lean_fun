@@ -284,3 +284,7 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
     - Section 12.3 writes `if Wait_r = 0 then Wait_r ← p else if Wait_r ≥ p then r else Wait_r ← Wait_r - 1` with $\tau_i = (p_i + 1)T^\bullet$ (eq. (12.4)), giving a $(p_1 + 1)$-step cycle per `Age` increment, whereas eq. (12.2) sets $U'_k = p_1 U_k$.
     - Machine-verified (`erratum_wait_reset_p1_exceeds_ThiStar` in `Gacs/Sec16_SharpProgress.lean`): for every `ProgramConfig` and every $T^\bullet > 0$, $R Q < U$, so even a single unblocked cell running at dwell period $T^\bullet$ takes $(p_1 + 1) U T^\bullet > T^\bullet (p_1 U + R Q) = T^{\bullet*}$.
     - **Fix:** An exact $p_1$-step ready-latch countdown (`Wait ∈ {0, ..., p₁ - 1}`, matching eq. (12.2) $U' = p_1 U$) is mathematically necessary and suffices for the factor-1 max-plus bound (`march_local_step_of_switches`).
+
+50. **Condition 14.16(a) killing clause vs. §19.4 `Finish` outer-germ trimming (pp. 142 & 192):**
+    - Condition 14.16(a) (`Sec14.SatisfiesCond14_16.kill_rule`) states that `Finish` kills a live cell only when `Doomed = true`, whereas Algorithm 19.12 (`Finish`, §19.4, `Sec19.finishRule19`) also kills outer `Germ` cells (`kind = .germ ∧ ¬ IsInnerAddr Q addr`) at `Age = U - 1`.
+    - Reconciled cleanly in `Gacs/ColonyProgram.lean`: `colonyRule_kill_full` proves the exact complete killing characterization (including outer-germ trimming at `Finish`), and `colonyProgram_satisfies_cond14_16` proves verbatim `Sec14.SatisfiesCond14_16` on all non-outer-germ cells.
