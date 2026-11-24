@@ -134,3 +134,24 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
 23. **Premature `#`-forwarding deadlock in Algorithms 18.1 & 18.3 (pp. 174–176):**
     - Without guarding `Move-mail` against pulling unposted `#` from the left neighbor (`incoming ≠ # ∨ Fromaddr = a`, matching the prose on p. 173 "rewrite `Mail_{k,d}` with a defined value"), cell $x + 1$ can overwrite its posted packet with `#` before cell $x$ posts, deadlocking `Post-mail` (`erratum_18_premature_blank_deadlock` in `Gacs/Sec18_Communication.lean`).
     - *(Minor harmless note in Lemma 18.1 proof, p. 177: writes $m'' = m + 1$ for $(x'', y'') = (x + 1, y + 1)$, whose actual distance is $m$, giving $n'' = n - 2 \le n - 1$.)*
+
+---
+
+## Section 19 (Computation, Burst ECC, `Legalize`, and Lifting)
+
+24. **Check-symbol budget contradiction between Definition 19.1 (p. 178) and Lemma 19.7 / Definitions 19.5–19.6 (pp. 181–183):**
+    - Definition 19.1 states that $4$ error-check symbols suffice (correcting $t = 2$ symbols), whereas Lemma 19.7's proof (p. 183) explicitly requires `Decode` to correct **4 symbol errors**, and Definitions 19.5–19.6 specify 4 bursts of up to 2 consecutive symbols (8 symbol errors).
+    - Machine-verified impossibility (`erratum_19_check_symbol_budget` in `Gacs/Sec19_Computation.lean`): by the systematic Singleton bound (`systematic_two_codewords_dist_le`), any nontrivial systematic code with $r = 4$ check symbols has minimum distance $d_{\min} \le 5 < 2 \cdot 4 + 1$, making 4-error correction mathematically impossible.
+    - **Fix:** Use at least $2t = 8$ error-check symbols for Lemma 19.7's 4-error correction (and at least $16$ check symbols for 4 bursts of 2 symbols in Definitions 19.5–19.6).
+
+25. **Opposite-neighbor index sign bug in Algorithm 19.4 (`Retrieve`, p. 186) & omitted mail lines:**
+    - In Algorithm 19.4, `Receive-mail` writes data from neighbor $-k$ into `Age_{-k}`, `Doomed_{-k}`, `Retrieved_{-k}`, `Payload-from-nb_{-k}`, yet the blanking guard tests `Doomed_k = 1 or (New_k = 1 and Age_k < K · Q)` (the *opposite* neighbor $+k$) before blanking `Retrieved_{-k}`!
+    - Counterexample (`erratum_19_retrieve_index_sign` in `Gacs/Sec19_Computation.lean`): when the right neighbor is doomed and the left neighbor is healthy, literal `Retrieve` blanks the healthy left neighbor and preserves the doomed right neighbor.
+    - Additionally, Algorithm 19.3 (`Send`, p. 184) omits `Post-mail` for `Payload-to-nb_k`, while Algorithm 19.4 omits `Receive-mail` for `New`.
+    - **Fix:** Test `Doomed_{-k}` and `(New_{-k}, Age_{-k})` when blanking `Retrieved_{-k}`, and include the matching `Post-mail`/`Receive-mail` lines.
+
+26. **Wrong packet count (`P - 1` instead of `P* - 1`) in Algorithm 19.11 (`Proc-payload`, p. 192):**
+    - Line (1) of Algorithm 19.11 (and its prose on p. 191) computes the boundary payload track-packet index for neighbor $k \in \{-1, 1\}$ as $i = (P - 1)(k + 1)/2$, using the *field-packet* count $P = 1/w_k$ instead of the *track-packet* count $P^* = 1/w_{k+1}$ (Definition 19.2 and p. 187, which specifies $\mathrm{Payload}'_{P^* - 1}$ for the left neighbor).
+    - Machine-verified (`erratum_19_proc_payload_packet_count` in `Gacs/Sec19_Computation.lean`): under `Sec11.Params` for any level $k \ge 1$, $P_k - 1 < P_{k+1} - 1$, so $k = +1$ strictly misses the rightmost track packet $\mathrm{Payload}'_{P^* - 1}$.
+    - **Fix:** Replace $P - 1$ by $P^* - 1$.
+    - *(Minor Section 19 typos noted: eq. (19.7) on p. 185 drops the factor of 2 on $KQ$ when subtracting both unsafe endpoints, printing $KQ(2RP^* - 1)$ instead of $2KQ(RP^* - 1)$; Algorithm 19.6 swaps arguments 2 and 3 of `Check_0` vs eq. (19.5); Algorithm 19.7 prints `Cpt.Vote_r.Pl-commands`; Algorithm 19.11 drops subscript $i$ on `Payload_i`.)*

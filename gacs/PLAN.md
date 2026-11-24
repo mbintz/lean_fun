@@ -38,7 +38,7 @@ Target manuscript: [`0003117v2.pdf`](./0003117v2.pdf) (arXiv:math/0003117v2, Jan
 - [ ] `Gacs/Sec16_Attribution.lean` — Cover (`16.1`), **`Lemma 16.3` (Attribution)**, Colony Trace-back (`16.4`), Progress (`Cor 16.5`).
 - [ ] `Gacs/Sec17_Healing.lean` — **`Lemma 17.2` (Healing)**.
 - [x] `Gacs/Sec18_Communication.lean` — Asynchronous `Move-mail`/`Receive-mail`/`Post-mail`/`Copy` protocols (`Algs 18.1–18.5`), continuous-time wave invariant (`AsyncMailChain`), and complete proof of **`Lemma 18.1`** (both tight bound and Gács's $t_0 + 2T^\bullet(m + 2d(x))$ bound + exact packet delivery; plus machine-verified Errata #21–23).
-- [ ] `Gacs/Sec19_Computation.lean` — Burst-error-correcting coding/decoding, sending/retrieval, `Legalize` (`Lemma 19.7`), lifting.
+- [x] `Gacs/Sec19_Computation.lean` — Burst-error-correcting coding (`BurstECC`, `SystematicCode`, `Δ`-cell grouping, half-swapped checks), colony encoding/decoding (`encodeColony`, `decodeColony`, `colonyCode`, `decodeHistory`), complete proof of **`Lemma 19.7`** (`Legalize` under `LegalizeDamage`), safe ages & simultaneous safe-window pigeonhole theorem (`exists_simultaneous_safe_time`), `Retrieve`, fault-tolerant `Compute`/`Refresh-payload`, sliding-window equivalence of `Update-payload` (`updatePayload_eq_sync`), `Finish`, and `Lift` (`lift_then_finish_germ_colony`), plus machine-verified Errata #24–26.
 - [ ] `Gacs/Sec20_RobustSimulation.lean` — `Lemmas 20.1–20.8` (Legality `20.2`, Present Attribution `20.6`, Growth `20.8`) $\implies$ proves **`Lemma 11.7`**! *(Milestone: axiom-free proof of Theorem 3.3 & 1D Positive Rates Conjecture counterexample!)*
 
 ### Phase 5 — Self-Organization (§21 $\implies$ Theorems 3.1, 3.2, 3.4)
