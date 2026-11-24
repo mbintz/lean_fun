@@ -117,3 +117,20 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
 20. **Center-cell age & growth-step subtleties in Lemma 13.14 (pp. 127–128):**
     - Counterexample (`erratum_13_14_center_age_exceeds_growEnd` in `Gacs/Sec13_LocalConsistency.lean`): in Lemma 13.14(a), both edge cells of a size-3 doubly protected germ domain can lie in their expansion period `(0, grow-end]` (at `Age = grow-end`) while the center cell at `⌊Q/2⌋` has `Age = grow-end + 1 > grow-end` (not in its expansion period).
     - In Lemma 13.14(b), growing by `< d` steps must mean *total* growth `< d` (preserving size `< Q`), and expanding germs of size `< 3` can also enter the protected germ exception after `< d` growth steps.
+
+---
+
+## Section 18 (Asynchronous Communication & Lemma 18.1)
+
+21. **Reversed sign in `Edge_j(x)` extended-colony condition (p. 172):**
+    - Manuscript prints $(\mathrm{Addr}(x) - e_j)/j \ge 0,\; (\mathrm{Addr}(y) - e_{-j})/j \ge 0$ for the `1.5` branch.
+    - Counterexample (`erratum_18_edge_sign` in `Gacs/Sec18_Communication.lean`): for $j = +1$, a valid left-channel junction ($a_x = Q - 1, a_y = -1$) is rejected as $\infty$, while an interior cell ($a_x = Q - 1, a_y = 1$) is falsely accepted as `1.5`.
+    - **Fix:** Replace $(\mathrm{Addr}(y) - e_{-j})/j \ge 0$ by $(e_{-j} - \mathrm{Addr}(y))/j \ge 0$ (which also makes `Edge_j(x, y) = Edge_{-j}(y, x)` symmetric).
+
+22. **Direction sign typo in `Mail-legal_{k, d}(r)` (p. 174):**
+    - Manuscript prints $\mathrm{sign}(\mathrm{Addr} - \mathrm{Mail}_{k,d}.\mathrm{Toaddr}) \ne r$ instead of $\ne -j(k, d)$ (contradicting the prose on p. 173 "has not gone beyond the cell with $\mathrm{Addr} = \mathrm{Toaddr}$ in the direction $-j$").
+    - Counterexample (`erratum_18_mail_legal_sign` in `Gacs/Sec18_Communication.lean`): rejects valid in-transit rightward mail at $r = j = -1$.
+
+23. **Premature `#`-forwarding deadlock in Algorithms 18.1 & 18.3 (pp. 174–176):**
+    - Without guarding `Move-mail` against pulling unposted `#` from the left neighbor (`incoming ≠ # ∨ Fromaddr = a`, matching the prose on p. 173 "rewrite `Mail_{k,d}` with a defined value"), cell $x + 1$ can overwrite its posted packet with `#` before cell $x$ posts, deadlocking `Post-mail` (`erratum_18_premature_blank_deadlock` in `Gacs/Sec18_Communication.lean`).
+    - *(Minor harmless note in Lemma 18.1 proof, p. 177: writes $m'' = m + 1$ for $(x'', y'') = (x + 1, y + 1)$, whose actual distance is $m$, giving $n'' = n - 2 \le n - 1$.)*

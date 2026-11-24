@@ -37,7 +37,7 @@ Target manuscript: [`0003117v2.pdf`](./0003117v2.pdf) (arXiv:math/0003117v2, Jan
 - [ ] `Gacs/Sec15_Gaps.lean` — Paths (`Lemma 15.3` Crossing, `Lemma 15.5` Skirting, `Lemma 15.8`), **Running Gaps** (`Lemma 15.12`, `Cor 15.13`), Healing Cause (`15.14`), Bad Gap Opening & Inference (`15.16, 15.17`).
 - [ ] `Gacs/Sec16_Attribution.lean` — Cover (`16.1`), **`Lemma 16.3` (Attribution)**, Colony Trace-back (`16.4`), Progress (`Cor 16.5`).
 - [ ] `Gacs/Sec17_Healing.lean` — **`Lemma 17.2` (Healing)**.
-- [ ] `Gacs/Sec18_Communication.lean` — Asynchronous `Post-mail` protocol (`Lemma 18.1`).
+- [x] `Gacs/Sec18_Communication.lean` — Asynchronous `Move-mail`/`Receive-mail`/`Post-mail`/`Copy` protocols (`Algs 18.1–18.5`), continuous-time wave invariant (`AsyncMailChain`), and complete proof of **`Lemma 18.1`** (both tight bound and Gács's $t_0 + 2T^\bullet(m + 2d(x))$ bound + exact packet delivery; plus machine-verified Errata #21–23).
 - [ ] `Gacs/Sec19_Computation.lean` — Burst-error-correcting coding/decoding, sending/retrieval, `Legalize` (`Lemma 19.7`), lifting.
 - [ ] `Gacs/Sec20_RobustSimulation.lean` — `Lemmas 20.1–20.8` (Legality `20.2`, Present Attribution `20.6`, Growth `20.8`) $\implies$ proves **`Lemma 11.7`**! *(Milestone: axiom-free proof of Theorem 3.3 & 1D Positive Rates Conjecture counterexample!)*
 
