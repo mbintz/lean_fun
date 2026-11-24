@@ -214,3 +214,19 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
     - Equation (21.12) defines $H_s = 10\lambda \tau_2 R L_s$, so for $L_s < 5Q$ each step takes $< 50\lambda \tau_2 R Q$, whereas p. 212 drops $R$ and writes $\le 50\lambda \tau_2 Q$, inferring $n \ge c R^2 k^2$ (eq. (21.15)).
     - Machine-verified (`erratum_21_11_dropped_R_in_step_count` in `Gacs/Sec21_ColorControl.lean`): for a germ stalling near $L_s = 4Q$ over horizon $2T^{\bullet*} < 4 U'_k T^\bullet = 4 R^2 k^2 Q T^\bullet$, the step count satisfies $n < R k^2 / (10 \lambda p_2)$ (linear in $R$), so $r n < R k^2$ unless $\theta_k$ carries a positive constant factor $c_{\mathrm{birth}}$ or $U'_k$ is scaled accordingly.
     - *(Minor Section 21.1–21.2 typos noted: p. 213 writes $\ln(1 + x) < 1 + x$ instead of $\ln(1 + x) < x$; eq. (21.17) prints $+ 4 \ln n \log Q$ instead of $- 4 \ln n \log Q$ inside the negated exponent; Lemma 21.12 p. 214 prints "germ-level for $\eta^*$ at time $t_1$" instead of "at time $t_2$"; Lemma 21.4 p. 206 refers to undefined $I$ and $t_1 - 2T^\bullet$; Lemma 21.5 p. 207 prints $t_0$ for $t_1$; Lemma 21.7 p. 207 mixes $|J'| \le 2|J|$ with $\Gamma(J, mB)$ of size $3|J|$; Lemma 21.8 p. 208 prints "present in $J$" instead of "$J'$".)*
+
+---
+
+## Section 16 (Attribution and Progress)
+
+38. **One-sided age condition typo in Lemma 16.1(b) statement (p. 164):**
+    - Lemma 16.1(b) prints `with |Age(c_1) > U - 2Q - split-n` (unmatched absolute-value bar and one-sided), whereas the proof (p. 165) and Lemma 16.3 require the two-sided modular bound $|\mathrm{Age}(c_1) \operatorname{amod} U| > 2Q + \mathrm{split\text{-}n}$.
+    - Machine-verified counterexample (`erratum_16_1_b_onesided_age` in `Gacs/Sec16_Attribution.lean`): at $\mathrm{age}_1 = 1$, the one-sided bound $\mathrm{age}_1 \le U - 2Q - \mathrm{split\text{-}n}$ holds, yet $|\mathrm{Age}(c_1) \operatorname{amod} U| = 1 \le 2Q + \mathrm{split\text{-}n}$, allowing `ExposingCause.doomedCut`.
+
+39. **Dropped $+3\Delta$ / factor-of-2 and exception-set omissions in Lemma 16.3 (p. 165):**
+    - Lemma 16.3 drops $+3\Delta$ from $\mathrm{grow\text{-}end} + n_J$ (printing $\mathrm{grow\text{-}end} + 2|J|/(p_1 T_\bullet)$) and in part (b) also drops the factor $2$ (printing $\mathrm{grow\text{-}end} + |J|/(p_1 T_\bullet)$).
+    - The exception-set bound writes $|E| \le 2\,\mathrm{split\text{-}t} + (4Q + \mathrm{split\text{-}n})\tau_1$, omitting the island height $+\,\mathrm{island\text{-}size}\cdot T^\bullet$ and the factor $2$ on $\mathrm{split\text{-}n}$ ($|\mathrm{Age} \operatorname{amod} U| \le 2Q + \mathrm{split\text{-}n}$ covers $4Q + 2\,\mathrm{split\text{-}n} + 1$ ages). Repaired in `SatisfiesAttribQ` / `lemma_16_3_attribution`.
+
+40. **Algebra typos in Lemma 16.4 proof (pp. 167–169):**
+    - Page 167 prints $|K|/(p_1 T_\bullet) = (2\,\mathrm{split\text{-}t} + \mathrm{island\text{-}size})\tau_2\,\mathrm{split\text{-}n}/(p_1 T_\bullet)$ (doubly multiplying by $\tau_2\,\mathrm{split\text{-}n}$; the actual expression $(2\,\mathrm{split\text{-}n}\cdot \tau_2 + \mathrm{island\text{-}size}\cdot T^\bullet)/(p_1 T_\bullet)$ unconditionally satisfies $\le \frac{3}{2}\lambda\,\mathrm{heal\text{-}span}\,\mathrm{split\text{-}n}$ in `lemma_16_4_island_drift_bound`), and subsequently prints $\lambda\,\mathrm{heal\text{-}span}\,\mathrm{split\text{-}n}\,B$ instead of $2\lambda\,\mathrm{heal\text{-}span}\,\mathrm{split\text{-}n}\,B$.
+    - Page 169 keeps $-|K|$ in $(t_1 - t_0 - |K|)/(4 p_1 T^\bullet) - V$ without absorbing $|K|/(4 p_1 T^\bullet)$ into $V \le 4Q$ (repaired in `lemma_16_4_step3_lower_bound`).
