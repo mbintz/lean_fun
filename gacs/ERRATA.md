@@ -230,3 +230,11 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
 40. **Algebra typos in Lemma 16.4 proof (pp. 167–169):**
     - Page 167 prints $|K|/(p_1 T_\bullet) = (2\,\mathrm{split\text{-}t} + \mathrm{island\text{-}size})\tau_2\,\mathrm{split\text{-}n}/(p_1 T_\bullet)$ (doubly multiplying by $\tau_2\,\mathrm{split\text{-}n}$; the actual expression $(2\,\mathrm{split\text{-}n}\cdot \tau_2 + \mathrm{island\text{-}size}\cdot T^\bullet)/(p_1 T_\bullet)$ unconditionally satisfies $\le \frac{3}{2}\lambda\,\mathrm{heal\text{-}span}\,\mathrm{split\text{-}n}$ in `lemma_16_4_island_drift_bound`), and subsequently prints $\lambda\,\mathrm{heal\text{-}span}\,\mathrm{split\text{-}n}\,B$ instead of $2\lambda\,\mathrm{heal\text{-}span}\,\mathrm{split\text{-}n}\,B$.
     - Page 169 keeps $-|K|$ in $(t_1 - t_0 - |K|)/(4 p_1 T^\bullet) - V$ without absorbing $|K|/(4 p_1 T^\bullet)$ into $V \le 4Q$ (repaired in `lemma_16_4_step3_lower_bound`).
+
+---
+
+## Section 17 (Healing)
+
+41. **Minor notes in Lemma 17.2 proof (p. 171):**
+    - Step 4 claims `Heal-sync` closes the age gap between $L(t)$ and $R(t)$ within $2\Delta\tau_0$, but during the $\Delta\tau_1$ of `Heal-revive` plus $(u_0, u_2]$ the age discrepancy can reach $\sim 4\Delta$. Harmless: since $3\tau_0 < \tau_1$, $\mathrm{purge\text{-}t} + \Delta(\tau_1 + 9\tau_0) < \mathrm{heal\text{-}t}$ (`step4_repaired_sync_time_lt_healT` in `Gacs/Sec17_Healing.lean`).
+    - Step 5 treats only $L(t)$ disappearing (WLOG); `lemma_17_2_healing` handles both sides explicitly.
