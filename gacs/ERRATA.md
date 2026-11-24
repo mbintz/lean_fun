@@ -257,3 +257,11 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
 
 45. **Minor Section 7 typos (pp. 63–72):**
     - Propositions 7.11–7.12 (p. 64) print $\mathrm{PCA}(B, B, T)$ for $\mathrm{PCA}(P, B, T)$; Theorem 7.3 (p. 73) prints $R(K(r), r)$ for $R_n(K(r), r)$ and $\varepsilon'|S|$ for $\varepsilon'|S'|$.
+
+---
+
+## Formalization Notes (Section 6.2 — `Sec06_GacsReif.lean`)
+
+46. **Cylinder measurability requirement in `Sec06.Random3DHistory` (Proposition 6.15 formalization note):**
+    - In `Gacs/Sec06_FiniteSpace.lean`, `Random3DHistory` omitted cylinder measurability of `H.η` with respect to `H.mΩ` (unlike Definition 2.9 of the manuscript, where random histories are measurable maps). Without measurability, outer-measure subadditivity allows non-measurable partitions to violate literal `Sec06.Proposition_6_15_Stmt` already at $t = 2$ on a finite $2Mr$-element space (`not_proposition_6_15_stmt` in `Gacs/Sec06_GacsReif.lean`).
+    - **Fix:** Under the standard measurability hypothesis `IsMeasurable3DHistory H` (`∀ w t s, MeasurableSet { ω | H.η ω w t = s }`, matching Definition 2.9), `proposition_6_15_measurable` proves `Proposition_6_15_Measurable_Stmt` via Gács's polar-functional explanation-tree method with explicit universal constants $\varepsilon_0 = 1 / (10 \cdot 48^{16})$, $c_1 = 4000$, $d_1 = 12$.

@@ -23,7 +23,7 @@ Target manuscript: [`0003117v2.pdf`](./0003117v2.pdf) (arXiv:math/0003117v2, Jan
 
 ### Phase 2 — The Probabilistic Core (§§6, 7, 10)
 - [x] **`Lemma 10.5`** (Simulation Damage Probability Bound: $\varepsilon_{k+1} = c_{\mathrm{Dam}}(Q_k U'_k \varepsilon_k)^2$) — proved in `Gacs/Sec10_RobustMedia.lean`.
-- [ ] Complete measure-theoretic proofs of `Thms 7.1–7.3`, `Prop 7.17`, and `Prop 6.15`.
+- [x] Complete measure-theoretic proofs of `Thms 7.1–7.3` & `Prop 7.17` (`Gacs/Sec07_Media.lean`), and **`Prop 6.15`** (`Gacs/Sec06_GacsReif.lean`, via Gács's polar explanation-tree Peierls proof with explicit universal constants $\varepsilon_0 = 1/(10\cdot 48^{16})$, $c_1 = 4000$, $d_1 = 12$, plus machine-verified disproof `not_proposition_6_15_stmt` of the unmeasurable `Random3DHistory` variant).
 
 ### Phase 3 — Universality, Synchronization & Rule Language (§§4, 8, 9)
 - [x] `Gacs/Sec04_Universal.lean` — **`Theorem 4.1`** (intrinsically universal CA): explicit fixed-alphabet radius-1 deterministic CA `UnivTr` (`UnivState := UnivProg × UnivDyn`), `Example 4.21` aggregated simulation (`example_4_21_aggregated_sim`), 19-track spacetime invariant (`univTr_one_period`), overlap-free block code (`theorem_4_1_overlapFree`), and `theorem_4_1 : IsIntrinsicallyUniversal UnivTr`.

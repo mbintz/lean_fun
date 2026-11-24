@@ -4,6 +4,7 @@ import Gacs.Sec04_Codes
 import Gacs.Sec04_Universal
 import Gacs.Sec05_Hierarchy
 import Gacs.Sec06_FiniteSpace
+import Gacs.Sec06_GacsReif
 import Gacs.Sec07_Media
 import Gacs.Sec08_Synchronization
 import Gacs.Sec10_RobustMedia
