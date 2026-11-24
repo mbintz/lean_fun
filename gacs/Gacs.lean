@@ -26,3 +26,4 @@ import Gacs.Sec20_RobustSimulation
 import Gacs.Sec20_FullLemma11_7
 import Gacs.Sec21_ColorControl
 import Gacs.Sec21_SelfOrganization
+import Gacs.Sec21_ColonyBridge
