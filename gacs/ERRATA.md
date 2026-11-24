@@ -315,3 +315,17 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
 54. **`(1 + w_k)^2` factor in Lemma 10.5 damage-squaring vs. eq. (11.8) (`Sec20_FullLemma11_7.lean`):**
     - Equation (11.5) gives $T^{\bullet,k+1}/T^{\bullet,k} = U'_k(1 + w_k) > U'_k$ with $w_k = R Q_k / U'_k \le 1/R$, whereas eq. (11.8) writes $\varepsilon_{k+1} = c_{\mathrm{Dam}}(Q_k U'_k \varepsilon_k)^2$ without the $(1 + w_k)^2$ factor from Lemma 10.5.
     - **Fix:** Taking $p.c_{\mathrm{Dam}} \ge (1 + 1/R)^2 \cdot c_{\mathrm{Dam}}^{\mathrm{Lem\,10.5}}$ (e.g., $p.c_{\mathrm{Dam}} \ge 2\,c_{\mathrm{Dam}}^{\mathrm{Lem\,10.5}}$ for all $R \ge 3$) absorbs $(1 + w_k)^2$ cleanly into the constant `p.cDam` (`level_restoration_eps_bound`, `cDam_cond_of_two_mul` in `Gacs/Sec20_FullLemma11_7.lean`).
+
+---
+
+## Section 9 (Some Simulations — `Sec09/*`)
+
+55. **Light-cone impossibility of literal Definition 9.2 time bound $d\cdot t$ (pp. 80–81, lines 3771–3787):**
+    - Definition 9.2 requires $\mathrm{Tr}(X; s, t) = \mathrm{Tr}_0(\mathrm{prog} \sqcup X; c\cdot s, d\cdot t)$ for all strings $X$ and positive integers $s, t$ whenever the LHS is defined, without adding $+ s$ (or assuming $s \le t$).
+    - Machine-verified disproof (`erratum_9_1_light_cone` in `Gacs/Sec09/ComputingMedium.lean`): for any finite-alphabet radius-1 computing medium `Univ`, at $t = 1$ and $s = \max(|p_A|, |p_B|) + 2\max(d_A, d_B) + 5$, interior site $x = P + d + 2$ lies strictly outside the light cone of `prog` (`evolve_light_cone`), so `Univ` cannot distinguish `copyMedium` from `flipMedium` on $X = 0^{s-1}$.
+    - **Fix:** Repair the simulation time bound to $d(s + t)$ (`EfficientlyUniversal`, matching $O(t)$ whenever $s \le t$), proved constructively by `theorem_9_1 : EfficientlyUniversal Univ.univMedium` in `Gacs/Sec09/Univ/Theorem91.lean`.
+
+56. **Sign/branch bug in eq. (9.4) traps inter-colony receiving mail (p. 92, lines 4188–4196):**
+    - Equation (9.4) defines for $|k| = 1$: if $\mathrm{Edge}_{-kd}(x) = 0$ then $j = -kd, d' = d$; else if $\mathrm{Edge}_{kd}(x) > 0$ then $j = kd, d' = -d$.
+    - Machine-verified counterexample (`erratum_9_4_mail_trapped` in `Gacs/Sec09/Mail.lean`): for any $Q \ge 3$ and two adjacent aligned $Q$-colonies $A, B$ on receiving track $(k = +1, d = -1)$, $-kd = +1$, so at the left endcell $Q$ of colony $B$ ($\mathrm{Edge}_{-1} = 1, \mathrm{Edge}_{+1} = 0$), the first branch $\mathrm{Edge}_{+1} = 0$ fires and reads from $j = +1$ (cell $Q + 1$) instead of crossing from cell $Q - 1$ of colony $A$, and cell $Q + 1$ also reads from $j = +1$. Thus incoming mail on $(+1, -1)$ moves leftward and never propagates from $A$ across $B$.
+    - **Fix:** For $|k| = 1$, always read from $j = -k$, staying on $(k, d)$ when $\mathrm{Edge}_{-k} = 0$ and crossing from $(k, +1)$ when $\mathrm{Edge}_{-k} = 1$ and $d = -1$ (`peerRepaired`), yielding exact inter-colony delivery (`moveMail_pos_recv`, `moveMail_neg_recv`, `copy_neighbors_correct`).
