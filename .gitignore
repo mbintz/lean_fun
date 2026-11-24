@@ -1,0 +1,6 @@
+# Lean / Lake build outputs & caches
+.lake/
+
+# OS / download metadata
+*:Zone.Identifier
+.DS_Store

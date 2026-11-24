@@ -1,0 +1,45 @@
+# Formalization Plan: Gács (2024), *Reliable Cellular Automata with Self-Organization*
+
+Target manuscript: [`0003117v2.pdf`](./0003117v2.pdf) (arXiv:math/0003117v2, Jan 25, 2024, 231 pp., 22 sections).
+
+**Guiding principles:**
+1. **Faithfulness to Gács's actual construction:** Verify Gács's colony/gap/healing/attribution/self-organization construction itself—not a substitute automaton.
+2. **Audit transparency:** Every theorem in `Gacs` is checked by `checks/Axioms.lean` to depend only on `propext`, `Classical.choice`, and `Quot.sound` (no `sorry`, no custom axioms, no `native_decide`).
+3. **Errata log:** Any typo, off-by-one, or missing hypothesis uncovered in `0003117v2` during formalization is documented in [`ERRATA.md`](./ERRATA.md).
+
+---
+
+## Five-Phase Architecture & Checklist
+
+### Phase 1 — Public Statement Layer & Abstract Amplifier RG Engine (§§2–7, 10–11)
+- [x] `Gacs/Sec02_Automata.lean` — Sites ($\mathbb{Z}_m$/$\mathbb{Z}$), bit-string states & fields, deterministic CA (`CA(Tr, Λ)`), existence & uniqueness of trajectories, legality, random histories, filtrations, `PCA(P, Λ)`, `CCA(R, Λ)`, `CA_ε(Tr, Λ)` perturbations.
+- [x] `Gacs/Sec03_Results.lean` — `RemembersField`, `SelfOrganizing`, standard alphabet $\Sigma_0 = \{0,1,\#,\ast\}$, specification order $\preceq$, standard computing transition functions, `Init`, slowdown functions $h_0, h_1$, and exact statements of **Theorems 3.1, 3.2, 3.3, 3.4**.
+- [x] `Gacs/Sec04_Codes.lean` — Colonies, addresses, work periods, block codes $(\phi_*, \phi^*)$ (`Prop 4.17`), generalized media, block & general simulations, trickle-down, initial stability.
+- [x] `Gacs/Sec05_Hierarchy.lean` — Hierarchical codes, fitted sequences (`Prop 5.7`), trickle-down amplifiers (`Lemma 5.12` bundle), track aggregation (`Prop 5.17`), **information storage from an amplifier assumption (§5.3, eq. (5.10))**.
+- [ ] `Gacs/Sec06_FiniteSpace.lean` — Relaxation time & ergodicity (`Lemma 6.11`, `Prop 6.15` Gács–Reif), **Theorem 6.1** (finite/infinite-space reliable computation).
+- [ ] `Gacs/Sec07_Media.lean` — Trajectories (`Prop 7.6`, `Thm 7.1`), strong trajectories (`Prop 7.11–7.12`), canonical simulations (`Thm 7.2`), primitive variable-period media (`Prop 7.17`, `Thm 7.3`), **Theorems 7.4–7.6 & Cor 7.21**.
+- [ ] `Gacs/Sec10_RobustMedia.lean` — Damage sets, Restoration Property (`Cond 10.4`), `Rob(Tr, B, T_•, T^•, ε, ε')`, computation properties.
+- [x] `Gacs/Sec11_Parameters.lean` — Explicit amplifier parameters ($w_k, Q_k, U'_k, \delta_k, B_k, \mathrm{Cap}_k, \varepsilon_k, \varepsilon''_k$), super-exponential decay **(11.10)**, **Lemma 11.6** core inequalities (11.12, 11.14, 11.15 repaired, 11.16), plus machine-verified counterexamples for Erratum #3. *(Remaining: (11.11)/(11.13) log bounds, (11.17), $\lambda < 2$, $\sum \varepsilon''_k < 1/6$.)*
+
+### Phase 2 — The Probabilistic Core (§§6, 7, 10)
+- [ ] `Gacs/Sec10_DamageProb.lean` — **`Lemma 10.5`** (Simulation Damage Probability Bound: $\varepsilon_{k+1} = c_{\mathrm{Dam}}(Q_k U'_k \varepsilon_k)^2$).
+- [ ] Complete measure-theoretic proofs of `Thms 7.1–7.3`, `Prop 7.17`, and `Prop 6.15`.
+
+### Phase 3 — Universality, Synchronization & Rule Language (§§4, 8, 9)
+- [ ] `Gacs/Sec04_Universal.lean` — **`Theorem 4.1`** (intrinsically universal CA).
+- [ ] `Gacs/Sec08_Synchronization.lean` — **`Theorem 8.1`** (Commutative Simulation) & **`Corollary 8.11`** (Variable-period simulation).
+- [ ] `Gacs/Sec09_RuleLanguage.lean` — **`Theorem 9.1`** (efficiently universal computing medium), **`Theorem 9.2`** (Rule Language), **`Theorem 9.3`** (Basic Block Simulation).
+
+### Phase 4 — Deterministic Colony Self-Stabilization Engine (§§12–20 $\implies$ `Lemma 11.7`)
+- [ ] `Gacs/Sec12_ProgramOutline.lean` — Info track, cell kinds (`Vac < Latent < Germ < Channel_{-1} < Channel_1 < Growth_{-1} < Growth_1 < Member`), work period, timing.
+- [ ] `Gacs/Sec13_LocalConsistency.lean` — Local maintenance, fitting neighbors, edges (`Lemmas 13.12, 13.14`).
+- [ ] `Gacs/Sec14_KillingCreation.lean` — Killing, Birth, Creation (`Lemmas 14.6, 14.7`), germ growth, healing rules, continuity (`Lemmas 14.17–14.19`: Exposing, Parent, Glue).
+- [ ] `Gacs/Sec15_Gaps.lean` — Paths (`Lemma 15.3` Crossing, `Lemma 15.5` Skirting, `Lemma 15.8`), **Running Gaps** (`Lemma 15.12`, `Cor 15.13`), Healing Cause (`15.14`), Bad Gap Opening & Inference (`15.16, 15.17`).
+- [ ] `Gacs/Sec16_Attribution.lean` — Cover (`16.1`), **`Lemma 16.3` (Attribution)**, Colony Trace-back (`16.4`), Progress (`Cor 16.5`).
+- [ ] `Gacs/Sec17_Healing.lean` — **`Lemma 17.2` (Healing)**.
+- [ ] `Gacs/Sec18_Communication.lean` — Asynchronous `Post-mail` protocol (`Lemma 18.1`).
+- [ ] `Gacs/Sec19_Computation.lean` — Burst-error-correcting coding/decoding, sending/retrieval, `Legalize` (`Lemma 19.7`), lifting.
+- [ ] `Gacs/Sec20_RobustSimulation.lean` — `Lemmas 20.1–20.8` (Legality `20.2`, Present Attribution `20.6`, Growth `20.8`) $\implies$ proves **`Lemma 11.7`**! *(Milestone: axiom-free proof of Theorem 3.3 & 1D Positive Rates Conjecture counterexample!)*
+
+### Phase 5 — Self-Organization (§21 $\implies$ Theorems 3.1, 3.2, 3.4)
+- [ ] `Gacs/Sec21_SelfOrganization.lean` — Color control (`Lemmas 21.3–21.8`), colony birth (`Lemmas 21.9–21.12`), **`Lemma 21.14` (Self-organization)**, lifting the simulation level $\implies$ proves **Theorems 3.1, 3.2, 3.4, 6.1**!

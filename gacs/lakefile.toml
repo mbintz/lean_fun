@@ -1,0 +1,16 @@
+# Lean 4 formalization of Peter Gács, "Reliable Cellular Automata with
+# Self-Organization" (arXiv:math/0003117v2, Jan 2024).
+#
+# Dependencies are shared with ../../fractalnetslean/fractal-rg through the
+# .lake/packages symlink; do NOT run `lake update`.
+name = "gacs"
+version = "0.1.0"
+defaultTargets = ["Gacs"]
+
+[[lean_lib]]
+name = "Gacs"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
