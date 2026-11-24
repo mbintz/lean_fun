@@ -7,9 +7,8 @@ import Gacs.Sec06_FiniteSpace
 import Gacs.Sec06_GacsReif
 import Gacs.Sec07_Media
 import Gacs.Sec08_Synchronization
-import Gacs.Sec09.RuleSyntax
+import Gacs.Sec09
 import Gacs.Sec09.BasicSimFin
-import Gacs.Sec09.Interp.EngineExactness
 import Gacs.Sec10_RobustMedia
 import Gacs.Sec10_BaseLevel
 import Gacs.Sec11_Parameters
@@ -34,3 +33,4 @@ import Gacs.MainTheorems
 import Gacs.Sec21_SelfOrgHooks
 import Gacs.Sec20_ReliableCompHooks
 import Gacs.Sec21_DeterministicConeCover
+import Gacs.Sec20_ColonyTower
