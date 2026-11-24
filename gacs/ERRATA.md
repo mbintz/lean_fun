@@ -27,3 +27,10 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
 4. **Missing base-cell capacity factor $c_0 = \mathrm{Cap}_1$ in (11.9) for (11.11) and (11.13) at $k = 1, 2$ (p. 110–111, Lemma 11.6):**
    - With $B_1 = 1$, $B_2 = Q_1 = R^2$, and $\mathrm{Cap}_k = B_k(1 + \delta_k)$, we have $w_1 \mathrm{Cap}_1 = \frac{1}{R}(1 + R^{-2}) < 1 < 4 R \log_2 R = R \log_2 U'_1$, and $w_2 \mathrm{Cap}_2 = \frac{R}{4}(1 + \delta_2) < R(2 + 5\log_2 R) = R \log_2 U'_2$ for all large $R$.
    - **Fix:** Multiply $\mathrm{Cap}_k$ by a fixed $k$-independent base-cell capacity $c_0$ (i.e. $\mathrm{Cap}_k = c_0 B_k (1 + \delta_k)$), representing the constant number of bits per base cell of $M_1$. Since $c_0$ cancels identically from both sides of (11.12) and (11.14), every inequality (11.11)–(11.17) then holds for all $k \ge 1$.
+
+5. **Exponent of $R$ in reference formula (11.18) for $T_k^{\bullet *}$ (p. 112):**
+   - Manuscript writes $T_k^{\bullet *} = \prod_{i < k} U'_i = B_k R^{k-1} ((k-1)!)^2 = R^{(k+1)(k+2)/2 - 2} ((k-1)!)^2$.
+   - Actual formula from $U'_i = R Q_i / w_i = R^2 i^2 Q_i$ and $B_k = \prod_{1 \le i < k} Q_i = R^{k(k+1)/2 - 1}$:
+     $$T_k^{\bullet *} = B_k R^{2(k-1)} ((k-1)!)^2 = R^{(k-1)(k+6)/2} ((k-1)!)^2$$
+     (and even $B_k R^{k-1}$ equals $R^{(k^2+3k-4)/2}$, not $R^{(k+1)(k+2)/2 - 2} = R^{(k^2+3k-2)/2}$).
+   - **Impact:** Harmless reference formula; the asymptotic scaling is unaffected.

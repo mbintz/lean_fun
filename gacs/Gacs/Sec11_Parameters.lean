@@ -1,6 +1,7 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic
 
 /-!
@@ -551,6 +552,525 @@ theorem eps_superexp_bound (p : Params) :
                 ε ^ decayExp (j + 1) := by rw [h2]; ring
           _ ≤ 1 * ε ^ decayExp (j + 1) := by gcongr
           _ = ε ^ decayExp (j + 1) := one_mul _
+
+/-! ### Capacity and Bandwidth Logarithmic Bounds (Eqs. (11.11) and (11.13)) -/
+
+theorem Cap_pos (p : Params) {k : ℕ} (hk : 1 ≤ k) : 0 < p.Cap k :=
+  mul_pos (mul_pos p.hc₀ (p.B_pos k)) (by linarith [p.delta_pos hk])
+
+theorem w_le_one (p : Params) {k : ℕ} (hk : 1 ≤ k) : p.w k ≤ 1 := by
+  unfold w
+  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  exact div_le_one_of_le₀ (by nlinarith [p.hR]) (by nlinarith [p.hR])
+
+private lemma nat_le_two_pow (k : ℕ) : (k : ℝ) ≤ (2 : ℝ) ^ k := by
+  exact_mod_cast (Nat.lt_two_pow_self (n := k)).le
+
+private lemma logb_two_nat_le {k : ℕ} (hk : 1 ≤ k) : Real.logb 2 (k : ℝ) ≤ (k : ℝ) := by
+  calc Real.logb 2 (k : ℝ)
+      ≤ Real.logb 2 ((2 : ℝ) ^ k) :=
+        Real.logb_le_logb_of_le (by norm_num) (Nat.cast_pos.mpr (by omega)) (nat_le_two_pow k)
+    _ = (k : ℝ) := by rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one]
+
+private lemma logb_two_U'_eq (p : Params) {k : ℕ} (hk : 1 ≤ k) :
+    Real.logb 2 (p.U' k) =
+      ((k + 3 + p.shift : ℕ) : ℝ) * Real.logb 2 p.R + 2 * Real.logb 2 (k : ℝ) := by
+  rw [p.U'_eq hk, Real.logb_mul (pow_pos p.R_pos _).ne'
+      (pow_pos (Nat.cast_pos.mpr (by omega) : (0 : ℝ) < k) 2).ne',
+      Real.logb_pow, Real.logb_pow]
+  push_cast; ring
+
+private lemma logb_two_U'_one (p : Params) :
+    Real.logb 2 (p.U' 1) = ((4 + p.shift : ℕ) : ℝ) * Real.logb 2 p.R := by
+  rw [p.logb_two_U'_eq (le_refl 1)]; simp
+
+private lemma cube_le_B (p : Params) {k : ℕ} (hk : 3 ≤ k) :
+    (k : ℝ) ^ 2 * ((k : ℝ) + 1) ≤ p.B k := by
+  induction k with
+  | zero => omega
+  | succ n ih =>
+    match n with
+    | 0 | 1 => omega
+    | 2 =>
+      have hB3 : p.B 3 = p.R ^ (5 + 2 * p.shift) := by simp only [B, Q]; ring
+      have hpow : (3 : ℝ) ^ 5 ≤ p.R ^ (5 + 2 * p.shift) :=
+        le_trans (pow_le_pow_right₀ (by norm_num) (by omega))
+          (pow_le_pow_left₀ (by norm_num) p.hR _)
+      rw [hB3]; norm_num at hpow ⊢; linarith
+    | e + 3 =>
+      set j : ℕ := e + 3
+      have hih : (j : ℝ) ^ 2 * ((j : ℝ) + 1) ≤ p.B j := ih (by omega)
+      have hQ3 : (3 : ℝ) ≤ p.Q j :=
+        le_trans (show (3 : ℝ) ≤ p.R ^ 1 by simpa using p.hR)
+          (pow_le_pow_right₀ (by linarith [p.hR]) (by omega))
+      have hpoly : ((j + 1 : ℕ) : ℝ) ^ 2 * (((j + 1 : ℕ) : ℝ) + 1) ≤
+          3 * ((j : ℝ) ^ 2 * ((j : ℝ) + 1)) := by
+        push_cast; have : (3 : ℝ) ≤ j := by exact_mod_cast (by omega : 3 ≤ j)
+        nlinarith [sq_nonneg ((j : ℝ) - 3)]
+      rw [p.B_succ (by omega : 1 ≤ j)]
+      have hBnn := (p.B_pos j).le
+      nlinarith
+
+/-- **Eq. (11.13) of Lemma 11.6:** `w_k * Cap_k ≥ R * log_2(U'_k)` holds for ALL `k ≥ 1`
+once the base-cell capacity satisfies `c₀ ≥ R^2 * log_2(U'_1)` (Erratum #4). -/
+theorem bandwidth_capacity_11_13 (p : Params)
+    (hc₀ : p.R ^ 2 * Real.logb 2 (p.U' 1) ≤ p.c₀) {k : ℕ} (hk : 1 ≤ k) :
+    p.w k * p.Cap k ≥ p.R * Real.logb 2 (p.U' k) := by
+  have hlogR : 1 ≤ Real.logb 2 p.R := by
+    rw [← Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2)]
+    exact Real.logb_le_logb_of_le (by norm_num) (by norm_num) (by linarith [p.hR])
+  have hkey : (k : ℝ) ^ 2 * Real.logb 2 (p.U' k) ≤ p.B k * Real.logb 2 (p.U' 1) := by
+    rw [p.logb_two_U'_eq hk, p.logb_two_U'_one]
+    match k with
+    | 0 => omega
+    | 1 => simp [B]
+    | 2 =>
+      have hB2 : (9 : ℝ) ≤ p.B 2 := by
+        have hB2_eq : p.B 2 = p.R ^ (2 + p.shift) := by simp [B, Q]
+        rw [hB2_eq]
+        exact le_trans (by norm_num : (9 : ℝ) ≤ (3 : ℝ) ^ 2)
+          (le_trans (pow_le_pow_right₀ (by norm_num) (by omega))
+            (pow_le_pow_left₀ (by norm_num) p.hR _))
+      have hlog2 : Real.logb 2 ((2 : ℕ) : ℝ) = 1 := by norm_num [Real.logb_self_eq_one]
+      rw [hlog2]; push_cast
+      have hs : (0 : ℝ) ≤ p.shift := Nat.cast_nonneg _
+      have h1 : (2 : ℝ) ^ 2 * ((5 + (p.shift : ℝ)) * Real.logb 2 p.R + 2 * 1) ≤
+          9 * ((4 + (p.shift : ℝ)) * Real.logb 2 p.R) := by
+        have hcoeff : (4 : ℝ) * (7 + (p.shift : ℝ)) ≤ 9 * (4 + (p.shift : ℝ)) := by linarith
+        have h2 : (4 : ℝ) * (7 + (p.shift : ℝ)) * Real.logb 2 p.R ≤
+            9 * (4 + (p.shift : ℝ)) * Real.logb 2 p.R :=
+          mul_le_mul_of_nonneg_right hcoeff (by linarith)
+        nlinarith
+      exact le_trans h1 (mul_le_mul_of_nonneg_right hB2 (by positivity))
+    | n + 3 =>
+      set j : ℕ := n + 3
+      have hB := p.cube_le_B (by omega : 3 ≤ j)
+      have hlogj : Real.logb 2 (j : ℝ) ≤ (j : ℝ) := logb_two_nat_le (by omega)
+      have hs : (0 : ℝ) ≤ p.shift := Nat.cast_nonneg _
+      have hjr : (0 : ℝ) ≤ j := Nat.cast_nonneg _
+      have h1 : ((j + 3 + p.shift : ℕ) : ℝ) * Real.logb 2 p.R + 2 * Real.logb 2 (j : ℝ) ≤
+          (((j : ℝ) + 1) * ((4 + p.shift : ℕ) : ℝ)) * Real.logb 2 p.R := by
+        push_cast
+        have hlin : (j : ℝ) + 3 + (p.shift : ℝ) + 2 * (j : ℝ) ≤ ((j : ℝ) + 1) * (4 + (p.shift : ℝ)) := by
+          nlinarith
+        have hm := mul_le_mul_of_nonneg_right hlin (by linarith : (0 : ℝ) ≤ Real.logb 2 p.R)
+        nlinarith
+      calc (j : ℝ) ^ 2 * (((j + 3 + p.shift : ℕ) : ℝ) * Real.logb 2 p.R + 2 * Real.logb 2 (j : ℝ))
+          ≤ (j : ℝ) ^ 2 * ((((j : ℝ) + 1) * ((4 + p.shift : ℕ) : ℝ)) * Real.logb 2 p.R) :=
+            mul_le_mul_of_nonneg_left h1 (sq_nonneg _)
+        _ = ((j : ℝ) ^ 2 * ((j : ℝ) + 1)) * (((4 + p.shift : ℕ) : ℝ) * Real.logb 2 p.R) := by ring
+        _ ≤ p.B j * (((4 + p.shift : ℕ) : ℝ) * Real.logb 2 p.R) :=
+            mul_le_mul_of_nonneg_right hB (by positivity)
+  have hCap_ge : p.c₀ * p.B k ≤ p.Cap k := by
+    unfold Cap; nlinarith [p.delta_pos hk, mul_pos p.hc₀ (p.B_pos k)]
+  have hRk2_pos : 0 < p.R * (k : ℝ) ^ 2 := by
+    have : (0 : ℝ) < k := Nat.cast_pos.mpr (by omega); positivity [p.R_pos]
+  rw [ge_iff_le]
+  calc p.R * Real.logb 2 (p.U' k)
+      = (1 / (p.R * (k : ℝ) ^ 2)) * (p.R ^ 2 * ((k : ℝ) ^ 2 * Real.logb 2 (p.U' k))) := by
+        field_simp [hRk2_pos.ne']
+    _ ≤ (1 / (p.R * (k : ℝ) ^ 2)) * (p.R ^ 2 * (p.B k * Real.logb 2 (p.U' 1))) := by gcongr
+    _ = p.w k * ((p.R ^ 2 * Real.logb 2 (p.U' 1)) * p.B k) := by unfold w; ring
+    _ ≤ p.w k * (p.c₀ * p.B k) := by have := (p.B_pos k).le; have := (p.w_pos hk).le; gcongr
+    _ ≤ p.w k * p.Cap k := mul_le_mul_of_nonneg_left hCap_ge (p.w_pos hk).le
+
+/-- **Eq. (11.11) of Lemma 11.6:** `Cap_k ≥ R * log_2(U'_k)` follows immediately from (11.13)
+since `w_k ≤ 1`. -/
+theorem capacity_11_11 (p : Params)
+    (hc₀ : p.R ^ 2 * Real.logb 2 (p.U' 1) ≤ p.c₀) {k : ℕ} (hk : 1 ≤ k) :
+    p.Cap k ≥ p.R * Real.logb 2 (p.U' k) := by
+  nlinarith [p.bandwidth_capacity_11_13 hc₀ hk, p.w_le_one hk, p.Cap_pos hk]
+
+/-! ### Error Upper Bound (Eq. (11.17)) -/
+
+/-- Linear lower bound on the super-exponential decay exponent: `k / 2 ≤ decayExp k` for `k ≥ 1`. -/
+theorem half_le_decayExp {k : ℕ} (hk : 1 ≤ k) : (k : ℝ) / 2 ≤ decayExp k := by
+  match k with
+  | 0 => omega
+  | 1 => rw [decayExp_one]; norm_num
+  | m + 2 =>
+    unfold decayExp
+    have h2nn : 0 ≤ (2 : ℝ) ^ (((((m + 2 : ℕ) : ℝ) - 3) / 2)) := Real.rpow_nonneg (by norm_num) _
+    have hexp : (((m + 2 : ℕ) : ℝ) - 2) = (m : ℝ) := by push_cast; ring
+    rw [hexp, Real.rpow_natCast]
+    have hnat : m + 2 ≤ 2 * 2 ^ m := by
+      have h1 : m + 1 ≤ 2 ^ m := Nat.lt_two_pow_self
+      have h2 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
+      omega
+    have hcast : ((m + 2 : ℕ) : ℝ) ≤ 2 * (2 : ℝ) ^ m := by exact_mod_cast hnat
+    linarith
+
+/-- **Eq. (11.17) of Lemma 11.6:** For sufficiently small `ε > 0`,
+`ε_k^(0.2) ≤ 1 / (R * Q_k * U'_k)` holds for all `k ≥ 1`. -/
+theorem error_bound_11_17 (p : Params) :
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ε₀ < 1 ∧
+      ∀ (ε : ℝ), 0 < ε → ε ≤ ε₀ →
+        ∀ k : ℕ, 1 ≤ k → (p.eps ε k) ^ (0.2 : ℝ) ≤ 1 / (p.R * p.Q k * p.U' k) := by
+  obtain ⟨ε₁, hε₁_pos, hε₁_lt, hε₁⟩ := p.eps_superexp_bound
+  let C : ℝ := 4 * p.R ^ (7 + 2 * p.shift)
+  have hC_pos : 0 < C := by dsimp [C]; positivity [p.R_pos]
+  let ε₀ : ℝ := min ε₁ (C ^ (-10 : ℝ))
+  refine ⟨ε₀, lt_min hε₁_pos (Real.rpow_pos_of_pos hC_pos _),
+      lt_of_le_of_lt (min_le_left _ _) hε₁_lt, ?_⟩
+  intro ε hε_pos hε_le k hk
+  have hε_lt1 : ε ≤ 1 := le_of_lt (lt_of_le_of_lt hε_le (lt_of_le_of_lt (min_le_left _ _) hε₁_lt))
+  have hRQU_le : p.R * p.Q k * p.U' k ≤ C ^ k := by
+    have hrew : p.R * p.Q k * p.U' k = (k : ℝ) ^ 2 * p.R ^ (2 * k + 5 + 2 * p.shift) := by
+      calc p.R * p.Q k * p.U' k = p.R * (p.Q k * p.U' k) := by ring
+        _ = p.R * (p.R ^ (2 * k + 4 + 2 * p.shift) * (k : ℝ) ^ 2) := by rw [p.Q_mul_U' hk]
+        _ = (k : ℝ) ^ 2 * p.R ^ (2 * k + 5 + 2 * p.shift) := by ring
+    have hRexp : p.R ^ (2 * k + 5 + 2 * p.shift) ≤ (p.R ^ (7 + 2 * p.shift)) ^ k := by
+      rw [← pow_mul]; exact pow_le_pow_right₀ (by linarith [p.hR]) (by nlinarith)
+    have hk2 : (k : ℝ) ^ 2 ≤ (4 : ℝ) ^ k := by
+      calc (k : ℝ) ^ 2 ≤ ((2 : ℝ) ^ k) ^ 2 := by gcongr; exact nat_le_two_pow k
+        _ = (4 : ℝ) ^ k := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
+    rw [hrew, show C ^ k = (4 : ℝ) ^ k * (p.R ^ (7 + 2 * p.shift)) ^ k by dsimp [C]; ring]
+    exact mul_le_mul hk2 hRexp (pow_nonneg p.R_pos.le _) (by positivity)
+  have hRQU_pos : 0 < p.R * p.Q k * p.U' k := mul_pos (mul_pos p.R_pos (p.Q_pos k)) (p.U'_pos hk)
+  calc (p.eps ε k) ^ (0.2 : ℝ)
+      ≤ (ε ^ decayExp k) ^ (0.2 : ℝ) :=
+        Real.rpow_le_rpow (p.eps_nonneg hε_pos.le k)
+          (hε₁ ε hε_pos (le_trans hε_le (min_le_left _ _)) k hk) (by norm_num)
+    _ = ε ^ (decayExp k * (0.2 : ℝ)) := (Real.rpow_mul hε_pos.le _ _).symm
+    _ ≤ ε ^ ((k : ℝ) / 10) :=
+        Real.rpow_le_rpow_of_exponent_ge hε_pos hε_lt1 (by linarith [half_le_decayExp hk])
+    _ ≤ (C ^ (-10 : ℝ)) ^ ((k : ℝ) / 10) :=
+        Real.rpow_le_rpow hε_pos.le (le_trans hε_le (min_le_right _ _)) (by positivity)
+    _ = (C ^ k)⁻¹ := by
+        rw [← Real.rpow_mul hC_pos.le,
+            show (-10 : ℝ) * ((k : ℝ) / 10) = -(k : ℝ) by ring,
+            Real.rpow_neg hC_pos.le, Real.rpow_natCast]
+    _ ≤ 1 / (p.R * p.Q k * p.U' k) := by rw [one_div]; exact inv_anti₀ hRQU_pos hRQU_le
+
+/-! ### Dwell-Period Bounds and `λ < 2` (Eqs. (11.1)–(11.5)) -/
+
+/-- Lower dwell-period bound `T_•^k` (eq. (11.5)), with `T_•^1 = tLo₁`. -/
+noncomputable def T_lo (p : Params) (tLo₁ : ℝ) : ℕ → ℝ
+  | 0 => tLo₁
+  | 1 => tLo₁
+  | k + 1 => p.T_lo tLo₁ k * (p.U' k * (1 - p.R * p.Q k / p.U' k))
+
+/-- Upper dwell-period bound `T^{•,k}` (eq. (11.5)), with `T^{•,1} = tHi₁`. -/
+noncomputable def T_hi (p : Params) (tHi₁ : ℝ) : ℕ → ℝ
+  | 0 => tHi₁
+  | 1 => tHi₁
+  | k + 1 => p.T_hi tHi₁ k * (p.U' k * (1 + p.R * p.Q k / p.U' k))
+
+/-- Trickle-down delay bound `D_k = 2 * T^{•,k}` (eq. (11.1)). -/
+noncomputable def D (p : Params) (tHi₁ : ℝ) (k : ℕ) : ℝ := 2 * p.T_hi tHi₁ k
+
+/-- Dwell-period ratio supremum `λ = sup_{k ≥ 1} (T^{•,k} / T_•^k)` (eq. (11.2)). -/
+noncomputable def lambda (p : Params) (tLo₁ tHi₁ : ℝ) : ℝ :=
+  ⨆ k : ℕ, p.T_hi tHi₁ (k + 1) / p.T_lo tLo₁ (k + 1)
+
+theorem RQ_div_U'_eq_w (p : Params) (k : ℕ) : p.R * p.Q k / p.U' k = p.w k := by
+  unfold U'
+  have hRQ : p.R * p.Q k ≠ 0 := (mul_pos p.R_pos (p.Q_pos k)).ne'
+  rw [div_div_eq_mul_div, mul_div_cancel_left₀ _ hRQ]
+
+theorem T_lo_succ (p : Params) (tLo₁ : ℝ) {k : ℕ} (hk : 1 ≤ k) :
+    p.T_lo tLo₁ (k + 1) = p.T_lo tLo₁ k * (p.U' k * (1 - p.R * p.Q k / p.U' k)) := by
+  cases k with | zero => omega | succ _ => rfl
+
+theorem T_hi_succ (p : Params) (tHi₁ : ℝ) {k : ℕ} (hk : 1 ≤ k) :
+    p.T_hi tHi₁ (k + 1) = p.T_hi tHi₁ k * (p.U' k * (1 + p.R * p.Q k / p.U' k)) := by
+  cases k with | zero => omega | succ _ => rfl
+
+theorem T_lo_pos (p : Params) {tLo₁ : ℝ} (ht : 0 < tLo₁) (k : ℕ) : 0 < p.T_lo tLo₁ k := by
+  induction k with
+  | zero => exact ht
+  | succ n ih =>
+    cases n with
+    | zero => exact ht
+    | succ m =>
+      have hm : 1 ≤ m + 1 := by omega
+      rw [p.T_lo_succ tLo₁ hm, p.RQ_div_U'_eq_w (m + 1)]
+      have hw_lt : p.w (m + 1) < 1 := by
+        unfold w
+        have hm1 : (1 : ℝ) ≤ ((m + 1 : ℕ) : ℝ) := by exact_mod_cast hm
+        exact (div_lt_one (by nlinarith [p.hR])).mpr (by nlinarith [p.hR])
+      exact mul_pos ih (mul_pos (p.U'_pos hm) (by linarith))
+
+theorem T_hi_pos (p : Params) {tHi₁ : ℝ} (ht : 0 < tHi₁) (k : ℕ) : 0 < p.T_hi tHi₁ k := by
+  induction k with
+  | zero => exact ht
+  | succ n ih =>
+    cases n with
+    | zero => exact ht
+    | succ m =>
+      have hm : 1 ≤ m + 1 := by omega
+      rw [p.T_hi_succ tHi₁ hm, p.RQ_div_U'_eq_w (m + 1)]
+      exact mul_pos ih (mul_pos (p.U'_pos hm) (by linarith [p.w_pos hm]))
+
+/-- **Eq. (11.5) (lower):** `T_•^{k+1} / T_•^k = U'_k * (1 - R * Q_k / U'_k)`. -/
+theorem T_lo_ratio (p : Params) {tLo₁ : ℝ} (ht : 0 < tLo₁) {k : ℕ} (hk : 1 ≤ k) :
+    p.T_lo tLo₁ (k + 1) / p.T_lo tLo₁ k = p.U' k * (1 - p.R * p.Q k / p.U' k) := by
+  rw [p.T_lo_succ tLo₁ hk]; exact mul_div_cancel_left₀ _ (p.T_lo_pos ht k).ne'
+
+/-- **Eq. (11.5) (upper):** `T^{•,k+1} / T^{•,k} = U'_k * (1 + R * Q_k / U'_k)`. -/
+theorem T_hi_ratio (p : Params) {tHi₁ : ℝ} (ht : 0 < tHi₁) {k : ℕ} (hk : 1 ≤ k) :
+    p.T_hi tHi₁ (k + 1) / p.T_hi tHi₁ k = p.U' k * (1 + p.R * p.Q k / p.U' k) := by
+  rw [p.T_hi_succ tHi₁ hk]; exact mul_div_cancel_left₀ _ (p.T_hi_pos ht k).ne'
+
+theorem T_lo_le_T_hi (p : Params) {tLo₁ tHi₁ : ℝ} (htLo : 0 < tLo₁) (hle : tLo₁ ≤ tHi₁) :
+    ∀ k : ℕ, p.T_lo tLo₁ k ≤ p.T_hi tHi₁ k := by
+  intro k
+  induction k with
+  | zero => exact hle
+  | succ n ih =>
+    cases n with
+    | zero => exact hle
+    | succ m =>
+      have hm : 1 ≤ m + 1 := by omega
+      rw [p.T_lo_succ tLo₁ hm, p.T_hi_succ tHi₁ hm, p.RQ_div_U'_eq_w (m + 1)]
+      have hU := p.U'_pos hm
+      have hw := p.w_pos hm
+      have hT := (p.T_lo_pos htLo (m + 1)).le
+      exact le_trans (mul_le_mul_of_nonneg_left (by nlinarith) hT)
+        (mul_le_mul_of_nonneg_right ih (by positivity))
+
+theorem D_mono (p : Params) {tHi₁ : ℝ} (ht : 0 < tHi₁) {k : ℕ} (hk : 1 ≤ k) :
+    p.D tHi₁ k ≤ p.D tHi₁ (k + 1) := by
+  unfold D; rw [p.T_hi_succ tHi₁ hk, p.RQ_div_U'_eq_w k]
+  have hT := p.T_hi_pos ht k
+  have hU1 : 1 ≤ p.U' k := by
+    rw [p.U'_eq hk]
+    have hR1 : (1 : ℝ) ≤ p.R ^ (k + 3 + p.shift) := one_le_pow₀ (by linarith [p.hR])
+    have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    nlinarith
+  have hfac : 1 ≤ p.U' k * (1 + p.w k) := by nlinarith [p.w_pos hk]
+  nlinarith
+
+private lemma sum_inv_sq_le_two (n : ℕ) :
+    ∑ i ∈ Finset.Ico 1 (n + 1), (1 : ℝ) / (i : ℝ) ^ 2 ≤ 2 := by
+  cases n with
+  | zero => simp
+  | succ m =>
+    suffices h : ∑ i ∈ Finset.Ico 1 (m + 2), (1 : ℝ) / (i : ℝ) ^ 2 ≤
+        2 - 1 / ((m + 1 : ℕ) : ℝ) by linarith [show (0 : ℝ) < 1 / ((m + 1 : ℕ) : ℝ) by positivity]
+    induction m with
+    | zero => rw [show Finset.Ico 1 2 = {1} by decide]; norm_num
+    | succ r ih =>
+      rw [Finset.sum_Ico_succ_top (by omega : 1 ≤ r + 2)]
+      have hstep : 1 / ((r + 2 : ℕ) : ℝ) ^ 2 ≤
+          1 / ((r + 1 : ℕ) : ℝ) - 1 / ((r + 2 : ℕ) : ℝ) := by
+        rw [div_sub_div _ _ (by positivity) (by positivity),
+            div_le_div_iff₀ (by positivity) (by positivity)]
+        push_cast; nlinarith
+      linarith
+
+/-- Uniform dwell-period ratio bound: for `R ≥ 20` and `T^{•,1} ≤ 1.5 * T_•^1`,
+every level satisfies `T^{•,k} / T_•^k ≤ 60 / 31 < 2`. -/
+theorem T_ratio_le_bound (p : Params) (hR : 20 ≤ p.R) {tLo₁ tHi₁ : ℝ}
+    (htLo : 0 < tLo₁) (htHi : tHi₁ ≤ (3 / 2) * tLo₁) {k : ℕ} (hk : 1 ≤ k) :
+    p.T_hi tHi₁ k / p.T_lo tLo₁ k ≤ 60 / 31 := by
+  have hprod : p.T_hi tHi₁ k / p.T_lo tLo₁ k ≤
+      (3 / 2 : ℝ) * Real.exp ((9 / 4 : ℝ) * ∑ i ∈ Finset.Ico 1 k, p.w i) := by
+    induction k with
+    | zero => omega
+    | succ n ih =>
+      cases n with
+      | zero =>
+        simp only [Finset.Ico_self, Finset.sum_empty, mul_zero, Real.exp_zero, mul_one]
+        exact (div_le_iff₀ htLo).mpr htHi
+      | succ m =>
+        set j : ℕ := m + 1
+        have hj : 1 ≤ j := by omega
+        have hw_le : p.w j ≤ 1 / 20 := by
+          unfold w; have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast hj
+          rw [div_le_div_iff₀ (by nlinarith) (by norm_num)]; nlinarith
+        have hw_pos := p.w_pos hj
+        have hstep_eq : p.T_hi tHi₁ (j + 1) / p.T_lo tLo₁ (j + 1) =
+            (p.T_hi tHi₁ j / p.T_lo tLo₁ j) * ((1 + p.w j) / (1 - p.w j)) := by
+          rw [p.T_hi_succ tHi₁ hj, p.T_lo_succ tLo₁ hj, p.RQ_div_U'_eq_w j]
+          have h1 : p.T_lo tLo₁ j ≠ 0 := (p.T_lo_pos htLo j).ne'
+          have h2 : p.U' j ≠ 0 := (p.U'_pos hj).ne'
+          have h3 : 1 - p.w j ≠ 0 := by linarith
+          field_simp
+        have hfac_le : (1 + p.w j) / (1 - p.w j) ≤ Real.exp ((9 / 4 : ℝ) * p.w j) := by
+          have hlin : (1 + p.w j) / (1 - p.w j) ≤ 1 + (9 / 4 : ℝ) * p.w j := by
+            rw [div_le_iff₀ (by linarith)]; nlinarith
+          linarith [Real.add_one_le_exp ((9 / 4 : ℝ) * p.w j)]
+        rw [hstep_eq, Finset.sum_Ico_succ_top hj, mul_add, Real.exp_add]
+        calc (p.T_hi tHi₁ j / p.T_lo tLo₁ j) * ((1 + p.w j) / (1 - p.w j))
+            ≤ ((3 / 2 : ℝ) * Real.exp ((9 / 4 : ℝ) * ∑ i ∈ Finset.Ico 1 j, p.w i)) *
+                Real.exp ((9 / 4 : ℝ) * p.w j) :=
+              mul_le_mul (ih hj) hfac_le (div_nonneg (by linarith) (by linarith)) (by positivity)
+          _ = (3 / 2 : ℝ) * (Real.exp ((9 / 4 : ℝ) * ∑ i ∈ Finset.Ico 1 j, p.w i) *
+                Real.exp ((9 / 4 : ℝ) * p.w j)) := by ring
+  have hsum_w : ∑ i ∈ Finset.Ico 1 k, p.w i ≤ 1 / 10 := by
+    have hrew : ∑ i ∈ Finset.Ico 1 k, p.w i =
+        (1 / p.R) * ∑ i ∈ Finset.Ico 1 k, (1 : ℝ) / (i : ℝ) ^ 2 := by
+      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by unfold w; ring
+    rw [hrew]
+    have hinv2 : ∑ i ∈ Finset.Ico 1 k, (1 : ℝ) / (i : ℝ) ^ 2 ≤ 2 := by
+      rw [show k = (k - 1) + 1 by omega]; exact sum_inv_sq_le_two (k - 1)
+    calc (1 / p.R) * ∑ i ∈ Finset.Ico 1 k, (1 : ℝ) / (i : ℝ) ^ 2
+        ≤ (1 / 20) * 2 :=
+          mul_le_mul (one_div_le_one_div_of_le (by norm_num) hR) hinv2
+            (Finset.sum_nonneg fun _ _ => by positivity) (by norm_num)
+      _ = 1 / 10 := by norm_num
+  have hexp_le : Real.exp ((9 / 4 : ℝ) * ∑ i ∈ Finset.Ico 1 k, p.w i) ≤ 40 / 31 := by
+    have h1 := Real.exp_le_exp.mpr (by linarith : (9 / 4 : ℝ) * ∑ i ∈ Finset.Ico 1 k, p.w i ≤ 9 / 40)
+    have hneg := Real.add_one_le_exp (-(9 / 40 : ℝ))
+    rw [Real.exp_neg] at hneg
+    have hinv := inv_anti₀ (by norm_num : (0 : ℝ) < 31 / 40) (by linarith : (31 / 40 : ℝ) ≤ (Real.exp (9 / 40 : ℝ))⁻¹)
+    rw [inv_inv] at hinv; linarith
+  linarith
+
+theorem T_ratio_le_lambda (p : Params) (hR : 20 ≤ p.R) {tLo₁ tHi₁ : ℝ}
+    (htLo : 0 < tLo₁) (htHi : tHi₁ ≤ (3 / 2) * tLo₁) {k : ℕ} (hk : 1 ≤ k) :
+    p.T_hi tHi₁ k / p.T_lo tLo₁ k ≤ p.lambda tLo₁ tHi₁ := by
+  have hbdd : BddAbove (Set.range fun n : ℕ => p.T_hi tHi₁ (n + 1) / p.T_lo tLo₁ (n + 1)) :=
+    ⟨60 / 31, by rintro _ ⟨n, rfl⟩; exact p.T_ratio_le_bound hR htLo htHi (by omega)⟩
+  rw [show k = (k - 1) + 1 by omega]; exact le_ciSup hbdd (k - 1)
+
+/-- **Eq. (11.2) of Section 11:** For `R ≥ 20` and `0 < T_•^1`, `T^{•,1} ≤ 1.5 * T_•^1`,
+the dwell-period ratio supremum satisfies `λ < 2`. -/
+theorem lambda_lt_two (p : Params) (hR : 20 ≤ p.R) {tLo₁ tHi₁ : ℝ}
+    (htLo : 0 < tLo₁) (htHi : tHi₁ ≤ (3 / 2) * tLo₁) : p.lambda tLo₁ tHi₁ < 2 := by
+  have hle : p.lambda tLo₁ tHi₁ ≤ 60 / 31 :=
+    ciSup_le fun n => p.T_ratio_le_bound hR htLo htHi (by omega)
+  linarith
+
+/-! ### Summability and Tail Bounds on `ε''_k` (Eq. (11.8)) -/
+
+/-- Coin-bias error parameter `ε'_k = ε'_1 + ∑_{1 ≤ i < k} ε''_i` (eq. (11.8)). -/
+noncomputable def eps' (p : Params) (ε ε'₁ : ℝ) (k : ℕ) : ℝ :=
+  ε'₁ + ∑ i ∈ Finset.Ico 1 k, p.eps'' ε i
+
+theorem eps''_nonneg (p : Params) {ε : ℝ} (hε : 0 ≤ ε) {k : ℕ} (hk : 1 ≤ k) :
+    0 ≤ p.eps'' ε k := by
+  unfold eps''
+  have := (p.Q_pos k).le; have := (p.U'_pos hk).le; have := p.eps_nonneg hε k; positivity
+
+/-- For any target `δ > 0`, choosing `ε > 0` sufficiently small makes `k ↦ ε''_{k+1}`
+summable with total sum strictly less than `δ`. -/
+theorem eps''_summable_and_tsum_lt (p : Params) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ε₀ < 1 ∧
+      ∀ (ε : ℝ), 0 < ε → ε ≤ ε₀ →
+        Summable (fun k : ℕ => p.eps'' ε (k + 1)) ∧
+          (∑' k : ℕ, p.eps'' ε (k + 1)) < δ := by
+  obtain ⟨ε₁, hε₁_pos, hε₁_lt, hε₁⟩ := p.eps_superexp_bound
+  let M : ℝ := 16 * p.R ^ (6 + 2 * p.shift)
+  have hM_pos : 0 < M := by dsimp [M]; positivity [p.R_pos]
+  let r₀ : ℝ := min (1 / 2) (δ / 3)
+  have hr₀_pos : 0 < r₀ := lt_min (by norm_num) (by linarith)
+  have hr₀_le_half : r₀ ≤ 1 / 2 := min_le_left _ _
+  have hr₀_lt_one : r₀ < 1 := by linarith
+  let ε₀ : ℝ := min ε₁ ((r₀ / M) ^ 2)
+  refine ⟨ε₀, lt_min hε₁_pos (by positivity), lt_of_le_of_lt (min_le_left _ _) hε₁_lt, ?_⟩
+  intro ε hε_pos hε_le
+  have hε_lt1 : ε ≤ 1 := le_of_lt (lt_of_le_of_lt hε_le (lt_of_le_of_lt (min_le_left _ _) hε₁_lt))
+  have hMr_le : M * Real.sqrt ε ≤ r₀ := by
+    have hsqrt : Real.sqrt ε ≤ r₀ / M := by
+      rw [← Real.sqrt_sq (by positivity : (0 : ℝ) ≤ r₀ / M)]
+      exact Real.sqrt_le_sqrt (le_trans hε_le (min_le_right _ _))
+    calc M * Real.sqrt ε ≤ M * (r₀ / M) := mul_le_mul_of_nonneg_left hsqrt hM_pos.le
+      _ = r₀ := mul_div_cancel₀ r₀ hM_pos.ne'
+  have hterm_le : ∀ k : ℕ, p.eps'' ε (k + 1) ≤ r₀ ^ (k + 1) := by
+    intro k; set m : ℕ := k + 1; have hm : 1 ≤ m := by omega
+    have h4QU : 4 * p.Q m * p.U' m ≤ M ^ m := by
+      rw [mul_assoc, p.Q_mul_U' hm]
+      have h4m : (4 : ℝ) ≤ (4 : ℝ) ^ m := le_self_pow₀ (by norm_num) (by omega)
+      have hm2 : (m : ℝ) ^ 2 ≤ (4 : ℝ) ^ m := by
+        calc (m : ℝ) ^ 2 ≤ ((2 : ℝ) ^ m) ^ 2 := by gcongr; exact nat_le_two_pow m
+          _ = (4 : ℝ) ^ m := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
+      have hRexp : p.R ^ (2 * m + 4 + 2 * p.shift) ≤ (p.R ^ (6 + 2 * p.shift)) ^ m := by
+        rw [← pow_mul]; exact pow_le_pow_right₀ (by linarith [p.hR]) (by nlinarith)
+      rw [show M ^ m = ((4 : ℝ) ^ m * (4 : ℝ) ^ m) * (p.R ^ (6 + 2 * p.shift)) ^ m by
+        dsimp [M]; rw [mul_pow, show (16 : ℝ) = 4 * 4 by norm_num, mul_pow]]
+      calc 4 * (p.R ^ (2 * m + 4 + 2 * p.shift) * (m : ℝ) ^ 2)
+          = (4 * (m : ℝ) ^ 2) * p.R ^ (2 * m + 4 + 2 * p.shift) := by ring
+        _ ≤ ((4 : ℝ) ^ m * (4 : ℝ) ^ m) * (p.R ^ (6 + 2 * p.shift)) ^ m :=
+            mul_le_mul (mul_le_mul h4m hm2 (sq_nonneg _) (by positivity)) hRexp
+              (pow_nonneg p.R_pos.le _) (by positivity)
+    have heps_le : p.eps ε m ≤ (Real.sqrt ε) ^ m := by
+      calc p.eps ε m ≤ ε ^ decayExp m := hε₁ ε hε_pos (le_trans hε_le (min_le_left _ _)) m hm
+        _ ≤ ε ^ ((m : ℝ) / 2) := Real.rpow_le_rpow_of_exponent_ge hε_pos hε_lt1 (half_le_decayExp hm)
+        _ = (Real.sqrt ε) ^ m := by
+            rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast (ε ^ (1 / 2 : ℝ)) m, ← Real.rpow_mul hε_pos.le]
+            congr 1; ring
+    unfold eps''
+    calc 4 * p.Q m * p.U' m * p.eps ε m
+        ≤ M ^ m * (Real.sqrt ε) ^ m :=
+          mul_le_mul h4QU heps_le (p.eps_nonneg hε_pos.le m) (by positivity)
+      _ = (M * Real.sqrt ε) ^ m := (mul_pow M (Real.sqrt ε) m).symm
+      _ ≤ r₀ ^ m := pow_le_pow_left₀ (by positivity) hMr_le m
+  have hgeom_sum : Summable (fun k : ℕ => r₀ ^ (k + 1)) := by
+    simpa [pow_succ'] using (summable_geometric_of_lt_one hr₀_pos.le hr₀_lt_one).mul_left r₀
+  have hsum : Summable (fun k : ℕ => p.eps'' ε (k + 1)) :=
+    Summable.of_nonneg_of_le (fun k => p.eps''_nonneg hε_pos.le (by omega)) hterm_le hgeom_sum
+  refine ⟨hsum, ?_⟩
+  have htsum_le := hsum.tsum_le_tsum hterm_le hgeom_sum
+  have hgeom_val : (∑' k : ℕ, r₀ ^ (k + 1)) = r₀ * (1 - r₀)⁻¹ := by
+    rw [show (fun k : ℕ => r₀ ^ (k + 1)) = (fun k : ℕ => r₀ * r₀ ^ k) by ext k; exact pow_succ' r₀ k,
+        tsum_mul_left, tsum_geometric_of_lt_one hr₀_pos.le hr₀_lt_one]
+  have hinv : (1 - r₀)⁻¹ ≤ 2 := by
+    rw [inv_le_comm₀ (by linarith) (by norm_num)]; linarith
+  have hr₀_d3 : r₀ ≤ δ / 3 := min_le_right _ _
+  nlinarith
+
+/-- For sufficiently small `ε > 0`, `∑' k, ε''_{k+1} < 1 / R^2`. -/
+theorem eps''_tsum_lt_inv_R_sq (p : Params) :
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ε₀ < 1 ∧
+      ∀ (ε : ℝ), 0 < ε → ε ≤ ε₀ →
+        Summable (fun k : ℕ => p.eps'' ε (k + 1)) ∧
+          (∑' k : ℕ, p.eps'' ε (k + 1)) < 1 / p.R ^ 2 :=
+  p.eps''_summable_and_tsum_lt (by positivity [p.R_pos])
+
+/-- For sufficiently small `ε > 0`, `∑' k, ε''_{k+1} < 1 / 6`. -/
+theorem eps''_tsum_lt_one_sixth (p : Params) :
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ε₀ < 1 ∧
+      ∀ (ε : ℝ), 0 < ε → ε ≤ ε₀ →
+        Summable (fun k : ℕ => p.eps'' ε (k + 1)) ∧
+          (∑' k : ℕ, p.eps'' ε (k + 1)) < 1 / 6 :=
+  p.eps''_summable_and_tsum_lt (by norm_num)
+
+/-! ### Bundled Lemma 11.6 -/
+
+/-- **Lemma 11.6 (Complete Parameter Verification):**
+Under `shift = 2` (Erratum #3), `R ≥ 20`, `c₀ ≥ R^2 * log_2(U'_1)` (Erratum #4),
+and initial dwell-period bounds `0 < T_•^1 ≤ T^{•,1} ≤ 1.5 * T_•^1`, there exists
+`ε₀ ∈ (0, 1)` such that `λ < 2` and, for every `0 < ε ≤ ε₀`, `k ↦ ε''_{k+1}` is
+summable with `∑' k, ε''_{k+1} < 1 / R^2 < 1 / 6` and ALL inequalities (11.10)–(11.17)
+hold for every level `k ≥ 1`. -/
+theorem lemma_11_6 (p : Params)
+    (hshift : p.shift = 2) (hR : 20 ≤ p.R)
+    (hc₀ : p.R ^ 2 * Real.logb 2 (p.U' 1) ≤ p.c₀)
+    {tLo₁ tHi₁ : ℝ} (htLo : 0 < tLo₁) (htHi : tHi₁ ≤ (3 / 2) * tLo₁) :
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ε₀ < 1 ∧
+      p.lambda tLo₁ tHi₁ < 2 ∧
+      ∀ (ε : ℝ), 0 < ε → ε ≤ ε₀ →
+        Summable (fun k : ℕ => p.eps'' ε (k + 1)) ∧
+        (∑' k : ℕ, p.eps'' ε (k + 1)) < 1 / p.R ^ 2 ∧
+        (∑' k : ℕ, p.eps'' ε (k + 1)) < 1 / 6 ∧
+        ∀ k : ℕ, 1 ≤ k →
+          p.eps ε k ≤ ε ^ decayExp k ∧
+          p.Cap k ≥ p.R * Real.logb 2 (p.U' k) ∧
+          p.Q k * p.Cap k ≥ p.Cap (k + 1) * (1 + p.delta (k + 1)) ∧
+          p.w k * p.Cap k ≥ p.R * Real.logb 2 (p.U' k) ∧
+          p.w k * p.Q k * p.Cap k > p.w (k + 1) * p.Cap (k + 1) ∧
+          p.w (k + 1) * p.Q k ≥ p.R * (1 / p.w k + 1 / p.w (k + 1)) ∧
+          p.U' k ≥ p.R * p.Q k / p.w k ∧
+          (p.eps ε k) ^ (0.2 : ℝ) ≤ 1 / (p.R * p.Q k * p.U' k) := by
+  obtain ⟨ε₁, hε₁_pos, hε₁_lt, h10⟩ := p.eps_superexp_bound
+  obtain ⟨ε₂, hε₂_pos, _, h17⟩ := p.error_bound_11_17
+  obtain ⟨ε₃, hε₃_pos, _, hsum⟩ := p.eps''_tsum_lt_inv_R_sq
+  let ε₀ : ℝ := min ε₁ (min ε₂ ε₃)
+  refine ⟨ε₀, lt_min hε₁_pos (lt_min hε₂_pos hε₃_pos),
+      lt_of_le_of_lt (min_le_left _ _) hε₁_lt, p.lambda_lt_two hR htLo htHi, ?_⟩
+  intro ε hε_pos hε_le
+  have hle1 := le_trans hε_le (min_le_left _ _)
+  have hle2 := le_trans hε_le (le_trans (min_le_right _ _) (min_le_left _ _))
+  have hle3 := le_trans hε_le (le_trans (min_le_right _ _) (min_le_right _ _))
+  obtain ⟨hsummable, htsum_R⟩ := hsum ε hε_pos hle3
+  have hinv_lt : 1 / p.R ^ 2 < 1 / 6 := one_div_lt_one_div_of_lt (by norm_num) (by nlinarith)
+  refine ⟨hsummable, htsum_R, lt_trans htsum_R hinv_lt, fun k hk => ?_⟩
+  exact ⟨h10 ε hε_pos hle1 k hk, p.capacity_11_11 hc₀ hk, p.capacity_redundancy_11_12 hk,
+         p.bandwidth_capacity_11_13 hc₀ hk, p.bandwidth_11_14 hk,
+         p.bandwidth_11_15_shifted hshift hR hk, p.work_period_11_16 k,
+         h17 ε hε_pos hle2 k hk⟩
 
 end Params
 

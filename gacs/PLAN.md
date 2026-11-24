@@ -19,7 +19,7 @@ Target manuscript: [`0003117v2.pdf`](./0003117v2.pdf) (arXiv:math/0003117v2, Jan
 - [ ] `Gacs/Sec06_FiniteSpace.lean` — Relaxation time & ergodicity (`Lemma 6.11`, `Prop 6.15` Gács–Reif), **Theorem 6.1** (finite/infinite-space reliable computation).
 - [ ] `Gacs/Sec07_Media.lean` — Trajectories (`Prop 7.6`, `Thm 7.1`), strong trajectories (`Prop 7.11–7.12`), canonical simulations (`Thm 7.2`), primitive variable-period media (`Prop 7.17`, `Thm 7.3`), **Theorems 7.4–7.6 & Cor 7.21**.
 - [ ] `Gacs/Sec10_RobustMedia.lean` — Damage sets, Restoration Property (`Cond 10.4`), `Rob(Tr, B, T_•, T^•, ε, ε')`, computation properties.
-- [x] `Gacs/Sec11_Parameters.lean` — Explicit amplifier parameters ($w_k, Q_k, U'_k, \delta_k, B_k, \mathrm{Cap}_k, \varepsilon_k, \varepsilon''_k$), super-exponential decay **(11.10)**, **Lemma 11.6** core inequalities (11.12, 11.14, 11.15 repaired, 11.16), plus machine-verified counterexamples for Erratum #3. *(Remaining: (11.11)/(11.13) log bounds, (11.17), $\lambda < 2$, $\sum \varepsilon''_k < 1/6$.)*
+- [x] `Gacs/Sec11_Parameters.lean` — Explicit amplifier parameters ($w_k, Q_k, U'_k, \delta_k, B_k, \mathrm{Cap}_k, T_\bullet^k, T^{\bullet,k}, D_k, \lambda, \varepsilon_k, \varepsilon'_k, \varepsilon''_k$), super-exponential decay **(11.10)**, complete **Lemma 11.6** inequalities **(11.11)–(11.17)**, $\lambda < 2$, summability $\sum \varepsilon''_{k+1} < 1/R^2 < 1/6$, plus machine-verified counterexamples for Erratum #3.
 
 ### Phase 2 — The Probabilistic Core (§§6, 7, 10)
 - [ ] `Gacs/Sec10_DamageProb.lean` — **`Lemma 10.5`** (Simulation Damage Probability Bound: $\varepsilon_{k+1} = c_{\mathrm{Dam}}(Q_k U'_k \varepsilon_k)^2$).
