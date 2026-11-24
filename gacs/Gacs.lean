@@ -28,3 +28,4 @@ import Gacs.Sec21_ColorControl
 import Gacs.Sec21_SelfOrganization
 import Gacs.Sec21_ColonyBridge
 import Gacs.MainTheorems
+import Gacs.Sec21_SelfOrgHooks
