@@ -288,3 +288,22 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
 50. **Condition 14.16(a) killing clause vs. §19.4 `Finish` outer-germ trimming (pp. 142 & 192):**
     - Condition 14.16(a) (`Sec14.SatisfiesCond14_16.kill_rule`) states that `Finish` kills a live cell only when `Doomed = true`, whereas Algorithm 19.12 (`Finish`, §19.4, `Sec19.finishRule19`) also kills outer `Germ` cells (`kind = .germ ∧ ¬ IsInnerAddr Q addr`) at `Age = U - 1`.
     - Reconciled cleanly in `Gacs/ColonyProgram.lean`: `colonyRule_kill_full` proves the exact complete killing characterization (including outer-germ trimming at `Finish`), and `colonyProgram_satisfies_cond14_16` proves verbatim `Sec14.SatisfiesCond14_16` on all non-outer-germ cells.
+
+---
+
+## Section 21.3–21.4 & Section 3 (Self-Organization and Headline Theorems)
+
+51. **Exponent mismatch in Lemma 21.14 eq. (21.23) fails at $k = 2, 3$ (p. 217, line 9726):**
+    - Line 9726 writes $(C_1 Q_k \sigma_k)^2 = C_1^2 R^{2k+2} e^{-2 R k^2} < \theta_k / 2$, substituting $e^{-R k^2}$ for $\sigma_k$ instead of eq. (21.20)'s $\sigma_k = 2 \theta_{k-1} = 2 e^{-R (k-1)^2}$.
+    - Machine-verified (`erratum_21_14_sigma_sq_gt_theta_k2`, `erratum_21_14_sigma_sq_gt_theta_k3` in `Gacs/Sec21_SelfOrganization.lean`): at $k = 2$ and $k = 3$, $2(k-1)^2 < k^2$, so $(C_1 Q_k \sigma_k)^2 > \theta_k / 2$ for EVERY $R > 0$, $C_1 \ge 1$, $Q_k \ge 1$.
+    - **Fix:** Shifting to $\tilde{\theta}_k = e^{-R(k+2)^2}$ and $\tilde{\sigma}_{k+1} = 2\tilde{\theta}_k$ (`thetaShift`, `sigmaShift`) preserves the quadratic exponent growth and closes eq. (21.23) uniformly for all $k \ge 1$ (`eq_21_23_sum_le_sigma_star`).
+
+52. **Universal-`N` finite-space Theorems 3.1 & 3.3 fail at $N = 2$ (pp. 20–22 vs. p. 219, lines 9893 & 9915–9921):**
+    - The statements of finite-space Theorems 3.1 & 3.3 quantify over all finite ring sizes $N \ne 0$ without a threshold $N \ge N_0$ (even though the proof on p. 219 line 9893 explicitly assumes "for large $n, N$").
+    - Machine-verified disproof (`erratum_theorem_3_3_fin_false_at_N2` in `Gacs/Sec21_SelfOrganization.lean`): at $N = 2$, $\mathrm{Alph} = \mathrm{Bool}$, $h_0(2, c) = h_{0,\mathrm{paper}}(2, c) = c > 1$, yet an explicit geometric single-fault coupling on $\Omega = \mathrm{Fin}(T+1)$ (with faithful `IsPerturbedCAFinTrajectory`) couples $\psi^*(\mathrm{false}, \mathrm{false})$ and $\psi^*(\mathrm{true}, \mathrm{true})$ into the same mixed state on $\mathbb{Z}_2$, forcing error probability $\ge 1/2$ at $t = \lceil 1/\varepsilon \rceil$ while $C\varepsilon + t\varepsilon^c \to 0$.
+    - In addition, on finite rings $\mathbb{Z}_N$ starting from a homogeneous initial state, Theorem 3.1 carries a time-independent self-organization failure term $\mathbb{P}(\neg B) \le Q_K \sigma_K \le N^{-c_1}$ (p. 219 line 9915), which is dropped from the final displayed bound on line 9921.
+    - **Fix:** Repaired large-$N$ statements `Theorem_3_1_FinStmtLarge`, `Theorem_3_3_FinStmtLarge`, and `Theorem_6_1_FinStmtLarge` quantify over $N = 0 \lor N_0 \le N$ (and include the $N^{-c_1}$ term for $N \ne 0$ in Theorem 3.1), while reproducing infinite-space `Theorem_3_1_InfStmt`, `Theorem_3_3_InfStmt`, and `Theorem_3_4_Stmt` verbatim at $N = 0$.
+
+53. **Minor typos in Sections 21.3–21.4 (pp. 216–224):**
+    - Lemma 21.14 (p. 216–217): statement writes $(C_1 Q \sigma)^2$ while proof derives $(3 C_1 Q)^2 \sigma^2$ (`lemma_21_14_self_organization` proves the stronger $(3 C_1 Q)^2$ bound).
+    - Proof of Theorem 7.6 (pp. 221–223): Part 4 writes $(2 C_1 + 7)\theta_l$ for $(4 C_1 + 9)\theta_l$; Part 5 writes $(2 C_1 + 3)\theta_k$ for $(4 C_1 + 5)\theta_k$; typos $J_l \to J_1$ (line 9972), $[n_l - a_k, \dots) \to [n_l + a_k, \dots)$ (line 9974), $A_{l,2} \to A_{i,2}$ (line 10055), and $\eta^{l+1}$ at $v_{l+1} \to \eta^k$ at $v_k$ (line 10079).
