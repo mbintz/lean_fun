@@ -238,3 +238,22 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
 41. **Minor notes in Lemma 17.2 proof (p. 171):**
     - Step 4 claims `Heal-sync` closes the age gap between $L(t)$ and $R(t)$ within $2\Delta\tau_0$, but during the $\Delta\tau_1$ of `Heal-revive` plus $(u_0, u_2]$ the age discrepancy can reach $\sim 4\Delta$. Harmless: since $3\tau_0 < \tau_1$, $\mathrm{purge\text{-}t} + \Delta(\tau_1 + 9\tau_0) < \mathrm{heal\text{-}t}$ (`step4_repaired_sync_time_lt_healT` in `Gacs/Sec17_Healing.lean`).
     - Step 5 treats only $L(t)$ disappearing (WLOG); `lemma_17_2_healing` handles both sides explicitly.
+
+---
+
+## Section 7 (More Restrictions on Media)
+
+42. **Literal eq. (7.11) fails for dependent random constraint types (Definition 7.10, p. 64):**
+    - Equation (7.11) writes $\mathbb{E}\bigl[h \prod_i g(\alpha_i(\eta), V_i(\eta), \eta)\bigr] \le \mathbb{E}[h]\,\mathbb{E}\bigl[\prod_i b(\alpha_i(\eta))\bigr]$, which fails even for an i.i.d. uniform $\mathrm{PCA}(P, 1, 1)$ on $\mathrm{Fin}\,3$ when a later stopping-time type $\alpha_2$ depends on an earlier indicator $g_1$ (e.g., $\alpha_2 = \delta$ if $g_1 = 1$, else $\omega$): $\mathrm{LHS} = \mathbb{E}[g_1^2] = 1/3 > 1/6 = (1/2)(1/3) = \mathrm{RHS}$ (`counterexample_eq_7_11` in `Gacs/Sec07_Media.lean`).
+    - **Fix:** Replace the literal right-hand side by the branching-tree ratio/supermartingale condition `IsStrongTrajectory` (`ConstraintTree`, where $\mathbb{E}[h \prod_i (g_i / c_i)] \le \mathbb{E}[h]$ over deterministic upper bounds $b(\alpha_i) \le c_i$, including bail-out to $\omega$), which is provably satisfied by every $\mathrm{PCA}(P, B, T)$ and $\mathrm{CCA}(R, B)$ (`proposition_7_11`, `proposition_7_12_pca`, `proposition_7_12_cca`) and preserved under canonical simulations (`theorem_7_2`).
+
+43. **Pair-count and inequality typos in Example 7.14 (pp. 68–69):**
+    - Example 7.14 writes $N = 6 Q_1^2 U_1$ for the number of unordered pairs in $[x - B_2, x + 2B_2) \times (t - 2T_2, t]$ and then writes $b_2(\alpha_2) = 3 Q_1 U_1 \varepsilon^2 > N \varepsilon^2 = \sum_{i=1}^N \prod_{j=1}^2 g_1(\alpha_1, W_{i,j})$.
+    - The box contains $3 Q_1 \cdot 2 U_1 = 6 Q_1 U_1$ fine points, so the exact pair count is $N = \binom{6 Q_1 U_1}{2} = 3 Q_1 U_1 (6 Q_1 U_1 - 1)$ (`ex714PairCount_eq`), and $b_2(\alpha_2)$ must be $\min(1, N\varepsilon^2)$ (and the sum prints $g_1$ instead of $b_1$, while p. 68 prints $(nB_1, nT_1)$ instead of $(mB_2, nT_2)$).
+
+44. **Rate scaling, `K'`, and initial phase in Theorem 7.3 (pp. 72–74):**
+    - Theorem 7.3 sets total transition rate $\sum_{s'} R_n(s', r) = 3n$, giving mean dwell period $3n / (3n) = 1$, which sits on the upper boundary $T^\bullet = 1$ (so condition (b) would fail with probability $\to 1/2$ as $n \to \infty$!). Scaling the rate to $3n / T_{\mathrm{mid}}$ with $T_{\mathrm{mid}} = (T_\bullet + 1)/2 \in (T_\bullet, 1)$ centers the mean dwell period strictly inside $(T_\bullet, 1)$, making Chebyshev bounds (Prop. 7.17) decay as $O(1/n)$ (`theorem_7_3_perturbed`, `theorem_7_3`).
+    - On p. 74, condition (d) defines $K'(r) = S \setminus \{r_0\}$ and $K''(r)$ as elements with phase $0$, which gives $R(K'', r) / R(K', r) \approx 1/2$ only when $i = 3n - 1$ (and $= 0$ for $i \ne 3n - 1$); the intended conditioning set is $K'(r) = \{s' : \pi(s') \ne \pi(r_0)\}$ (switches of $\pi(\eta)$). Also, for the first dwell period $(0, \sigma_1]$ to consist of $3n$ phases, initial states must start at phase $i = 0$ (or `Prim-var` conditions apply from the first switch onward).
+
+45. **Minor Section 7 typos (pp. 63–72):**
+    - Propositions 7.11–7.12 (p. 64) print $\mathrm{PCA}(B, B, T)$ for $\mathrm{PCA}(P, B, T)$; Theorem 7.3 (p. 73) prints $R(K(r), r)$ for $R_n(K(r), r)$ and $\varepsilon'|S|$ for $\varepsilon'|S'|$.
