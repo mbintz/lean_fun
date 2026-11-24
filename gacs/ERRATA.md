@@ -329,3 +329,19 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
     - Equation (9.4) defines for $|k| = 1$: if $\mathrm{Edge}_{-kd}(x) = 0$ then $j = -kd, d' = d$; else if $\mathrm{Edge}_{kd}(x) > 0$ then $j = kd, d' = -d$.
     - Machine-verified counterexample (`erratum_9_4_mail_trapped` in `Gacs/Sec09/Mail.lean`): for any $Q \ge 3$ and two adjacent aligned $Q$-colonies $A, B$ on receiving track $(k = +1, d = -1)$, $-kd = +1$, so at the left endcell $Q$ of colony $B$ ($\mathrm{Edge}_{-1} = 1, \mathrm{Edge}_{+1} = 0$), the first branch $\mathrm{Edge}_{+1} = 0$ fires and reads from $j = +1$ (cell $Q + 1$) instead of crossing from cell $Q - 1$ of colony $A$, and cell $Q + 1$ also reads from $j = +1$. Thus incoming mail on $(+1, -1)$ moves leftward and never propagates from $A$ across $B$.
     - **Fix:** For $|k| = 1$, always read from $j = -k$, staying on $(k, d)$ when $\mathrm{Edge}_{-k} = 0$ and crossing from $(k, +1)$ when $\mathrm{Edge}_{-k} = 1$ and $d = -1$ (`peerRepaired`), yielding exact inter-colony delivery (`moveMail_pos_recv`, `moveMail_neg_recv`, `copy_neighbors_correct`).
+
+---
+
+## Lemma 11.7 Audit Errata (`AUDIT_Lemma_11_7.md`, Sections 4, 10, 11, 12, 19)
+
+57. **Definition 10.3 `damageMap` (future island-removal) contradicts Definition 4.24 non-anticipating `IsAdapted` (pp. 37–38 & 97–98, lines 1665–1672 & 4421–4459):**
+    - Definition 10.2 defines $\mathrm{Damage}(\eta) = \{(x, t) : \eta(x, t) \in \mathrm{Bad}\}$, and Definition 10.3 defines $\mathrm{Damage}(\eta^*)$ of $\eta^* = \Phi^*(\eta)$ by removing all islands of $\mathrm{Damage}(\eta)$, where $A \subseteq \mathrm{Damage}(\eta)$ is an island iff covered by a translate of $\beta V$ and separated from the rest of $\mathrm{Damage}(\eta)$ by at least $\gamma V^*$ ($\gamma = 5, \beta = 2\gamma + 5 = 15$). Whether a damage point at time $t$ belongs to an island therefore depends on damage occurring up to $\gamma T^{\bullet*}$ (plus $\beta T^\bullet$) *after* $t$.
+    - Meanwhile, Definition 4.24 requires simulations to be non-anticipating ($\eta^*(\cdot, t)$ measurable in $\mathcal{A}_t$, depending only on a past window $I \times (u, 0]$; note line 1669 also prints $u \ge 0$ instead of $u \le 0$) and asserts "All our simulations will be local, unless stated otherwise."
+    - For any non-degenerate noise process in which distinct futures can follow the same past, $\Phi^*(\eta)(x, t) \in \mathrm{Bad}^*$ cannot be $\mathcal{A}_t$-measurable.
+    - **Fix:** Allow bounded look-ahead $L \approx (\gamma + \beta) T^{\bullet*}$ in adaptedness (`IsAdaptedWithLookahead`) and widen Lemma 10.5's restoration-window margins to absorb $L$ (or use a causal bad-marking).
+
+58. **Equation (11.9)'s $U'_k = R Q_k / w_k$ contradicts equations (12.2)–(12.3) & Definition 19.2's $U'_k = p_1 U_k$ (pp. 109, 116–117, 185, lines 5001–5008, 5308–5325, 8104–8112):**
+    - Equation (11.9) defines $w_k = 1/(R k^2)$ and $U'_k = R Q_k / w_k = R^2 k^2 Q_k$.
+    - Equations (12.2)–(12.3) define $U'_k = p_1 U_k$ with $U_k = \mathrm{grow\text{-}end} + 4 Q_k > \mathrm{grow\text{-}start} = (2K + 1) R P^* Q_k$, where $p_1 = 4\lambda p_0 = 20\lambda^2$ (eq. (12.7)) and Definition 19.2 sets $P^* = 1/w_{k+1} = R (k + 1)^2$.
+    - Consequently $p_1 U_k \ge 20\lambda^2 (2K + 1) R^2 (k + 1)^2 Q_k > 40 K \lambda^2 \cdot R^2 k^2 Q_k$, exceeding eq. (11.9)'s $U'_k$ by a factor $> 40 K \lambda^2 \ge 320$ (for $K \ge 8, \lambda \ge 1$). Thus eq. (11.9) and eqs. (12.2)–(12.3) cannot simultaneously hold.
+    - **Fix:** Redefine $U'_k := p_1 U_k$ (polynomially larger by a constant factor $O(K\lambda^2)$ and $(k+1)^2$) and re-verify Lemma 11.6 (`(11.10)–(11.17)`, $\lambda < 2$, $\sum \varepsilon''_{k+1} < 1/R^2$), sharp dwell bounds, and Section 9 budgets.
