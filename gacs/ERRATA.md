@@ -193,3 +193,24 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
 33. **Minor inequalities in Section 15.1 (pp. 148–150):**
     - Lemma 15.5 proof (p. 148) writes $\Delta < p_0$, whereas at $\Delta = 5, \lambda = 1$ we have $p_0 = 5 = \Delta$; only $\Delta \le p_0$ is needed (`skirting_purge_time_le`).
     - Lemma 15.8(a) (p. 149) writes total space projection $< 2.1 QB$ for a path passing through up to 3 colonies; Lemma 15.8(b) (p. 150) uses parental-link duration $\ge T_\bullet / 2$ (mirroring Erratum #30 vs. Condition 10.16(e)'s $T_\bullet / 4$).
+
+---
+
+## Section 21 (Color Control and Colony Birth)
+
+34. **Control-window time budget shortfall and endpoint typos in Definition 21.2 & Lemma 21.3 (pp. 205–206):**
+    - Equation (21.3) sets $J_t = (t - (p_0 + 2)T^\bullet, t]$, yet Case 1 of Lemma 21.3 chains creation of $y_1 + B$, turning on $\mathrm{Creating}_1$ at $y_1 + B$, and attempting creation of $y_1 + 2B$, requiring $(p_0 + 4)T^\bullet$ (optimistic $2T^\bullet$ + $p_0 T^\bullet$ + $2T^\bullet$) or $(p_0 + 7)T^\bullet$ (literal Condition 10.16(f) $3T^\bullet$ + $\tau_0$ + $3T^\bullet$), both strictly exceeding $(p_0 + 2)T^\bullet$ (`erratum_21_3_window_budget` in `Gacs/Sec21_ColorControl.lean`).
+    - Minor typos in Lemma 21.3 proof: p. 205 writes $I = (x_0 - B, x_0 + B]$ instead of $(x_0 - B, x_0 + B)$ (`erratum_21_3_endpoint_disjoint`: at $z = x_0 + B$, $[z, z + B)$ is disjoint from $[x_0, x_0 + B)$); Case 2 sets $z \leftarrow x_2 + B$ unconditionally even when $x_2 > x_0 - B$ (where $z \leftarrow x_2$ itself intersects $[x_0, x_0 + B)$).
+
+35. **Distance bound $d < 4$ in Lemma 21.5 eq. (21.6) vs. Lemma 21.12's $d = 25$ (pp. 207 & 215):**
+    - By eq. (12.7), $p_1 = 4\lambda p_0$, so eq. (21.6) ($d < p_1 / (\lambda p_0) = 4$) forces $d \le 3$ (`erratum_21_5_d_bound_four` in `Gacs/Sec21_ColorControl.lean`), making Lemma 21.12's direct single-shot invocation of Lemma 21.5 at distance $d = 25$ invalid.
+    - **Fix:** Iterate Lemma 21.5 in steps of radius $d_0 = 3 < 4$ (`lemma_21_5_iterated`).
+
+36. **Reversed inequality in single-step stalling bound of Lemma 21.11 (p. 212):**
+    - Proof prints $1 - (1/2 - \varepsilon')^{\lambda + 2} < 1 - (1/2 - \varepsilon')^5 < 1 - 2^{-5}$, but for every $0 < \varepsilon' < 1/2$, $1 - (1/2 - \varepsilon')^5 > 1 - 2^{-5}$ (`erratum_21_11_exp5_wrong_way` in `Gacs/Sec21_ColorControl.lean`).
+    - **Fix:** Using $\lambda < 2$ (eq. (11.2)), $\lambda + 2 < 4$ yields $1 - (1/2 - \varepsilon')^{\lambda + 2} < 1 - (1/2 - \varepsilon')^4 < 1 - 2^{-5}$ for all $0 \le \varepsilon' \le 1/16$ (`single_step_stall_prob_lt`).
+
+37. **Dropped factor $R$ in Lemma 21.11 step count (pp. 212–213, eqs. (21.12)–(21.15)):**
+    - Equation (21.12) defines $H_s = 10\lambda \tau_2 R L_s$, so for $L_s < 5Q$ each step takes $< 50\lambda \tau_2 R Q$, whereas p. 212 drops $R$ and writes $\le 50\lambda \tau_2 Q$, inferring $n \ge c R^2 k^2$ (eq. (21.15)).
+    - Machine-verified (`erratum_21_11_dropped_R_in_step_count` in `Gacs/Sec21_ColorControl.lean`): for a germ stalling near $L_s = 4Q$ over horizon $2T^{\bullet*} < 4 U'_k T^\bullet = 4 R^2 k^2 Q T^\bullet$, the step count satisfies $n < R k^2 / (10 \lambda p_2)$ (linear in $R$), so $r n < R k^2$ unless $\theta_k$ carries a positive constant factor $c_{\mathrm{birth}}$ or $U'_k$ is scaled accordingly.
+    - *(Minor Section 21.1–21.2 typos noted: p. 213 writes $\ln(1 + x) < 1 + x$ instead of $\ln(1 + x) < x$; eq. (21.17) prints $+ 4 \ln n \log Q$ instead of $- 4 \ln n \log Q$ inside the negated exponent; Lemma 21.12 p. 214 prints "germ-level for $\eta^*$ at time $t_1$" instead of "at time $t_2$"; Lemma 21.4 p. 206 refers to undefined $I$ and $t_1 - 2T^\bullet$; Lemma 21.5 p. 207 prints $t_0$ for $t_1$; Lemma 21.7 p. 207 mixes $|J'| \le 2|J|$ with $\Gamma(J, mB)$ of size $3|J|$; Lemma 21.8 p. 208 prints "present in $J$" instead of "$J'$".)*

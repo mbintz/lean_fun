@@ -42,4 +42,5 @@ Target manuscript: [`0003117v2.pdf`](./0003117v2.pdf) (arXiv:math/0003117v2, Jan
 - [ ] `Gacs/Sec20_RobustSimulation.lean` — `Lemmas 20.1–20.8` (Legality `20.2`, Present Attribution `20.6`, Growth `20.8`) $\implies$ proves **`Lemma 11.7`**! *(Milestone: axiom-free proof of Theorem 3.3 & 1D Positive Rates Conjecture counterexample!)*
 
 ### Phase 5 — Self-Organization (§21 $\implies$ Theorems 3.1, 3.2, 3.4)
-- [ ] `Gacs/Sec21_SelfOrganization.lean` — Color control (`Lemmas 21.3–21.8`), colony birth (`Lemmas 21.9–21.12`), **`Lemma 21.14` (Self-organization)**, lifting the simulation level $\implies$ proves **Theorems 3.1, 3.2, 3.4, 6.1**!
+- [x] `Gacs/Sec21_ColorControl.lean` — Color control (`Notation 21.1`, `Defs 21.2, 21.6`, **`Lemmas 21.3–21.5, 21.7–21.8`** including non-Zeno persistence, non-crossing color paths, and iterated `d = 3 < 4` propagation), colony birth (eq. (21.7), **`Lemmas 21.9–21.10`** telescoping `5 L' - 4 L` escalation, **`Lemma 21.11`** measure-theoretic binomial-tail stalling union bound, **`Lemma 21.12`** color-control & germ-level lifting), and Def. 21.13 exports (`C1`, `C2`, `sigmaParam`, `IsGermLevelBlueMod`), plus machine-verified Errata #34–37.
+- [ ] `Gacs/Sec21_SelfOrganization.lean` — **`Lemma 21.14` (Self-organization)**, lifting the simulation level $\implies$ proves **Theorems 3.1, 3.2, 3.4, 6.1**!
