@@ -4,3 +4,4 @@ import Gacs.Sec04_Codes
 import Gacs.Sec05_Hierarchy
 import Gacs.Sec10_RobustMedia
 import Gacs.Sec11_Parameters
+import Gacs.Sec12_ProgramOutline

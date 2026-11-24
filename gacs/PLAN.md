@@ -31,7 +31,7 @@ Target manuscript: [`0003117v2.pdf`](./0003117v2.pdf) (arXiv:math/0003117v2, Jan
 - [ ] `Gacs/Sec09_RuleLanguage.lean` — **`Theorem 9.1`** (efficiently universal computing medium), **`Theorem 9.2`** (Rule Language), **`Theorem 9.3`** (Basic Block Simulation).
 
 ### Phase 4 — Deterministic Colony Self-Stabilization Engine (§§12–20 $\implies$ `Lemma 11.7`)
-- [ ] `Gacs/Sec12_ProgramOutline.lean` — Info track, cell kinds (`Vac < Latent < Germ < Channel_{-1} < Channel_1 < Growth_{-1} < Growth_1 < Member`), work period, timing.
+- [x] `Gacs/Sec12_ProgramOutline.lean` — Info track (`Def 12.1`), cell fields & exact strength `LinearOrder` (`Vac < Latent < Germ < Channel_{-1} < Channel_1 < Growth_{-1} < Growth_1 < Member`, eq. (12.1)), colonies & space-consistency (`Defs 12.3–12.4`), work-period phases (`Alg 12.1`, eq. (12.3)), delays $0 < p_0 < p_1 < p_2 < p_3$ (`Def 12.10`), countdown timer & rule `Finish` (`ValidCell`, `Conds 12.5, 12.6, 12.9`).
 - [ ] `Gacs/Sec13_LocalConsistency.lean` — Local maintenance, fitting neighbors, edges (`Lemmas 13.12, 13.14`).
 - [ ] `Gacs/Sec14_KillingCreation.lean` — Killing, Birth, Creation (`Lemmas 14.6, 14.7`), germ growth, healing rules, continuity (`Lemmas 14.17–14.19`: Exposing, Parent, Glue).
 - [ ] `Gacs/Sec15_Gaps.lean` — Paths (`Lemma 15.3` Crossing, `Lemma 15.5` Skirting, `Lemma 15.8`), **Running Gaps** (`Lemma 15.12`, `Cor 15.13`), Healing Cause (`15.14`), Bad Gap Opening & Inference (`15.16, 15.17`).

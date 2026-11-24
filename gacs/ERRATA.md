@@ -52,3 +52,15 @@ This file logs every typo, off-by-one, or unstated hypothesis encountered while 
    - **Def. 10.13 (p. 102):** $\sigma_0$ is defined as the first switching time after $a + T^\bullet$ without an explicit upper bound; restricting $\sigma_0 \in (a + T^\bullet, a + 2T^\bullet]$ keeps creator survival $(\sigma_0 - T_\bullet/2, \sigma_0 + T_\bullet)$ inside $W_1(x, a)$.
    - **p. 98 (informal text after Cond. 10.4):** writes $(x, t) + \gamma V$ instead of $(x, t) + (\gamma + 2)V$.
    - **p. 103 (informal text after Def. 10.13):** writes $P\{\dots\} \le 1 + \varepsilon'$ twice instead of $0.5 + \varepsilon'$.
+
+---
+
+## Section 12 (Outline of the Program)
+
+9. **Wait-timer pseudocode bug (§12.3, p. 119):**
+   - Manuscript writes: `if Wait_r = 0 then Wait_r ← p else if Wait_r ≥ p then r else Wait_r ← Wait_r - 1`.
+   - Starting from `Wait_r = 0`, step 1 sets `Wait_r ← p`, and step 2 hits `Wait_r ≥ p` and fires `r` forever without decrementing or resetting `Wait_r`.
+   - **Fix:** The intended countdown timer (matching eq. (12.4) $\tau_i = (p_i + 1) T^\bullet$ and the text on p. 172 "decreasing its `Wait.March` variable from $p_1$") is `if Wait_r = 0 then (r; Wait_r ← p) else Wait_r ← Wait_r - 1`.
+
+10. **Unstated hypothesis $\Delta \ge 1$ for $p_1 < p_2$ (Definition 12.10, p. 119, eqs. (12.5)–(12.8)):**
+    - With $\text{heal-span} = 2\Delta + 1$, $p_1 = 4\lambda p_0$, and $p_2 = 2(2\Delta + 1)\lambda p_0$, the strict inequality $p_1 < p_2$ holds if and only if $\Delta \ge 1$ ($\text{heal-span} \ge 3$; automatically satisfied in §15).
